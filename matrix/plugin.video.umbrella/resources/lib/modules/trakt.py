@@ -41,7 +41,39 @@ _reauth_failed = False
 _REAUTH_BUSY_PROP = 'umbrella.trakt.reauth.busy'
 _TRAKT_TOKEN_PROP = 'umbrella.trakt.access_token'
 _last_request_time = 0.0
-control.homeWindow.setProperty(_TRAKT_TOKEN_PROP, getSetting('trakt.user.token') or '')
+# Seed only when empty. Every plugin invocation imports this module again, and
+# getSetting() reads the umbrella_settings snapshot, which lags setSetting() by a
+# few seconds. Reseeding from it put a just-replaced token back, so the next 401
+# refreshed again with a refresh token Trakt had already invalidated, and the
+# tokens were wiped. traktAuth(), traktRevoke() and re_auth() set it explicitly.
+if not control.homeWindow.getProperty(_TRAKT_TOKEN_PROP):
+	control.homeWindow.setProperty(_TRAKT_TOKEN_PROP, getSetting('trakt.user.token') or '')
+
+def _fresh_setting(id):
+	"""Read a setting from Kodi itself, past the lagging umbrella_settings snapshot."""
+	try: return _xbmcaddon.Addon().getSetting(id) or getSetting(id)
+	except Exception: return getSetting(id)
+
+def _refresh_race_lost(sent_refresh):
+	"""True when another invoker rotated the tokens after we read the refresh token.
+
+	Trakt invalidates a refresh token once it is used, so a refresh that fails after
+	someone else succeeded must keep their new pair instead of wiping the account."""
+	stored_refresh = _fresh_setting('trakt.refreshtoken')
+	if not stored_refresh or stored_refresh == sent_refresh: return False
+	stored_token = _fresh_setting('trakt.user.token')
+	if stored_token: control.homeWindow.setProperty(_TRAKT_TOKEN_PROP, stored_token)
+	log_utils.log('TRAKT: refresh rejected, but another refresh already stored new tokens; keeping them', level=log_utils.LOGWARNING)
+	return True
+
+def _clear_trakt_tokens():
+	control.homeWindow.setProperty('umbrella.updateSettings', 'false')
+	setSetting('trakt.isauthed', 'false')
+	setSetting('trakt.user.token', '')
+	setSetting('trakt.refreshtoken', '')
+	setSetting('trakt.token.expires', '')
+	control.homeWindow.setProperty('umbrella.updateSettings', 'true')
+	control.homeWindow.setProperty(_TRAKT_TOKEN_PROP, '')
 
 def traktRequestURL(url):
 	"""Send OAuth requests to Trakt's auth host and data requests to its API."""
@@ -292,6 +324,12 @@ def re_auth(headers):
 		current_token = control.homeWindow.getProperty(_TRAKT_TOKEN_PROP)
 		if current_token and expired_token and current_token != expired_token:
 			return True  # Another thread/process already refreshed — caller will retry with new token
+		# The property can be stale too (set by an older import); the stored token is not.
+		stored_token = _fresh_setting('trakt.user.token')
+		if stored_token and expired_token and stored_token != expired_token:
+			log_utils.log('TRAKT: token already refreshed by another invoker; reusing it', level=log_utils.LOGDEBUG)
+			control.homeWindow.setProperty(_TRAKT_TOKEN_PROP, stored_token)
+			return True
 		control.homeWindow.setProperty(_REAUTH_BUSY_PROP, 'true')
 		try:
 			authed_clientid = getSetting('trakt.authed.clientid')
@@ -308,7 +346,7 @@ def re_auth(headers):
 				_reauth_failed = True
 				return False
 			oauth = urljoin(AUTH_URL, '/oauth/token')
-			opost = {'client_id': traktClientID(), 'client_secret': traktClientSecret(), 'redirect_uri': REDIRECT_URI, 'grant_type': 'refresh_token', 'refresh_token': getSetting('trakt.refreshtoken')}
+			opost = {'client_id': traktClientID(), 'client_secret': traktClientSecret(), 'redirect_uri': REDIRECT_URI, 'grant_type': 'refresh_token', 'refresh_token': _fresh_setting('trakt.refreshtoken')}
 			log_utils.log('TRAKT: Re-Authenticating with refresh token', level=log_utils.LOGINFO)
 			response = session.post(url=oauth, data=jsdumps(opost), headers=headers, timeout=20)
 			status_code = str(response.status_code)
@@ -322,14 +360,10 @@ def re_auth(headers):
 					return False
 				if 'access_token' not in response_json:
 					# Handles invalid_grant, invalid_client, Cloudflare rate limit JSON, or any other error response
+					if _refresh_race_lost(opost['refresh_token']): return True
 					log_utils.log('Please Re-Authorize your Trakt Account: %s : %s' % (status_code, str(response_json)), __name__, level=log_utils.LOGWARNING)
 					control.notification(title=32315, message=33677)
-					control.homeWindow.setProperty('umbrella.updateSettings', 'false')
-					setSetting('trakt.isauthed', 'false')
-					setSetting('trakt.user.token', '')
-					setSetting('trakt.refreshtoken', '')
-					setSetting('trakt.token.expires', '')
-					control.homeWindow.setProperty('umbrella.updateSettings', 'true')
+					_clear_trakt_tokens()
 					_reauth_failed = True
 					return False
 				token, refresh = response_json['access_token'], response_json['refresh_token']
@@ -349,13 +383,9 @@ def re_auth(headers):
 			else:
 				log_utils.log('Error while Re-Authorizing Trakt Token: %s : %s' % (status_code, response.text), level=log_utils.LOGWARNING)
 				if status_code in ('401', '403'):
+					if _refresh_race_lost(opost['refresh_token']): return True
 					log_utils.log('TRAKT: Refresh token appears to be invalid, clearing tokens', level=log_utils.LOGWARNING)
-					control.homeWindow.setProperty('umbrella.updateSettings', 'false')
-					setSetting('trakt.isauthed', 'false')
-					setSetting('trakt.user.token', '')
-					setSetting('trakt.refreshtoken', '')
-					setSetting('trakt.token.expires', '')
-					control.homeWindow.setProperty('umbrella.updateSettings', 'true')
+					_clear_trakt_tokens()
 				_reauth_failed = True
 				return False
 		except Exception as e:
@@ -2045,7 +2075,7 @@ def scrobbleReset(imdb, tmdb=None, tvdb=None, season=None, episode=None, refresh
 		for item in items: item['paused_at'] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.000Z")
 		if clear_local: traktsync.delete_bookmark(items)
 		if refresh: control.refresh()
-		if refresh or widgetRefresh: control.trigger_widget_refresh()
+		if refresh or widgetRefresh: control.trigger_widget_refresh(force=True)
 		if getSetting('scrobble.notify') == 'true': control.notification(title='Trakt', message='Playback progress cleared')
 		return True
 	except:
@@ -2063,7 +2093,7 @@ def scrobbleResetItems(imdb_ids, tvdb_dicts=None, refresh=True, widgetRefresh=Fa
 				succeeded += 1
 		if succeeded:
 			if refresh: control.refresh()
-			if refresh or widgetRefresh: control.trigger_widget_refresh()
+			if refresh or widgetRefresh: control.trigger_widget_refresh(force=True)
 		control.notification(title='Trakt Playback Progress Manager', message='Removed playback progress for %s of %s items.%s' %
 			(succeeded, len(items), ' Some requests failed; their local progress was retained.' if succeeded < len(items) else ''))
 		return succeeded == len(items)

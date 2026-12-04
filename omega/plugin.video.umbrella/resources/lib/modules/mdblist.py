@@ -32,6 +32,7 @@ def _mdb_ts(ts_str):
 	return ts_str
 
 getSetting = control.setting
+mdblist_icon = control.joinPath(control.artPath(), 'mdblist.png')
 mdblist_baseurl = 'https://api.mdblist.com'
 mdblist_top_list = '/lists/top'
 mdblist_user_list = '/lists/user/'
@@ -39,20 +40,109 @@ mdblist_liked_list = '/lists/liked'
 mdblist_official_list = '/lists/official'
 mdblist_page_limit = '?limit=%s' % getSetting('page.item.limit')
 _CLIENT_ID = 'YVFS6WW6GT4c2LvaHxHGa8YlB6u9zGgL6KjtDsHg'
-session = LazySession(dict(total=4, backoff_factor=0.3, status_forcelist=[429, 500, 502, 503, 504, 520, 521, 522, 524, 530]), ('https://api.mdblist.com',))
+# A 429 is not retried here: _MDBListSession pauses all MDBList calls until the
+# rate limit ends. Other failures get one retry; 5 retries that each honoured an
+# uncapped Retry-After could hold a list for minutes when MDBList was slow.
+_RETRY = dict(total=1, backoff_factor=0.5, status_forcelist=[500, 502, 503, 504, 520, 521, 522, 524, 530], respect_retry_after_header=False)
+_TIMEOUT = (5, 20)  # (connect, read) seconds
+_RATE_LIMIT_PROP = 'umbrella.mdblist.ratelimit_until'
+_RATE_LIMIT_NOTIFIED_PROP = 'umbrella.mdblist.ratelimit_notified'
+_RATE_LIMIT_DEFAULT = 60  # pause when MDBList does not say how long to wait
+_RATE_LIMIT_MAX = 86400
+_RATE_LIMIT_RENOTIFY = 900  # do not repeat the notification within 15 minutes
+
+
+class MDBListRateLimited(Exception):
+	"""Raised instead of calling MDBList while it has rate-limited this user."""
+
+
+def _rate_limit_remaining():
+	"""Seconds left in the current MDBList pause (shared by all invokers via a home-window property)."""
+	try: until = float(control.homeWindow.getProperty(_RATE_LIMIT_PROP) or 0)
+	except ValueError: return 0
+	remaining = until - time.time()
+	return remaining if remaining > 0 else 0
+
+
+def clear_rate_limit():
+	control.homeWindow.clearProperty(_RATE_LIMIT_PROP)
+
+
+def _retry_after_seconds(response):
+	headers = response.headers
+	value = headers.get('Retry-After')
+	if value:
+		try: return float(value)
+		except ValueError:
+			try:
+				from email.utils import parsedate_to_datetime
+				return parsedate_to_datetime(value).timestamp() - time.time()
+			except Exception: pass
+	value = headers.get('X-RateLimit-Reset')
+	if value:
+		try:
+			value = float(value)
+			return value - time.time() if value > 1000000000 else value  # epoch or seconds
+		except ValueError: pass
+	return None
+
+
+def _start_rate_limit(response, url):
+	wait = _retry_after_seconds(response)
+	given = wait is not None and wait > 0
+	if not given: wait = _RATE_LIMIT_DEFAULT
+	wait = min(wait, _RATE_LIMIT_MAX)
+	now = time.time()
+	until = max(now + wait, now + _rate_limit_remaining())
+	control.homeWindow.setProperty(_RATE_LIMIT_PROP, str(until))
+	log_utils.log('MDBList rate limit (429) on %s; pausing MDBList requests for %ds%s' % (url.split('?')[0], until - now, '' if given else ' (no Retry-After given)'), level=log_utils.LOGWARNING)
+	try: last = float(control.homeWindow.getProperty(_RATE_LIMIT_NOTIFIED_PROP) or 0)
+	except ValueError: last = 0
+	if now - last < _RATE_LIMIT_RENOTIFY: return
+	control.homeWindow.setProperty(_RATE_LIMIT_NOTIFIED_PROP, str(now))
+	if until - now < 120: when = 'for %d seconds' % round(until - now)
+	elif until - now < 72000: when = 'until %s' % time.strftime('%H:%M', time.localtime(until))
+	else: when = 'until %s' % time.strftime('%b %d %H:%M', time.localtime(until))
+	control.notification(title='MDBList', message='MDBList rate limit reached. Pausing MDBList %s' % when, icon=mdblist_icon, time=6000)
+
+
+class _MDBListSession(LazySession):
+	"""LazySession that stops calling MDBList while it has rate-limited us."""
+	def _send(self, method, url, *args, **kwargs):
+		remaining = _rate_limit_remaining()
+		if remaining:
+			log_utils.log('MDBList request skipped, rate limited for another %ds: %s' % (remaining, url.split('?')[0]), level=log_utils.LOGDEBUG)
+			raise MDBListRateLimited('MDBList rate limited for another %ds' % remaining)
+		response = getattr(self._ready(), method)(url, *args, **kwargs)
+		if response.status_code == 429:
+			_start_rate_limit(response, url)
+			raise MDBListRateLimited('MDBList returned 429 (rate limited)')
+		return response
+
+	def get(self, url, *args, **kwargs): return self._send('get', url, *args, **kwargs)
+	def post(self, url, *args, **kwargs): return self._send('post', url, *args, **kwargs)
+	def put(self, url, *args, **kwargs): return self._send('put', url, *args, **kwargs)
+	def delete(self, url, *args, **kwargs): return self._send('delete', url, *args, **kwargs)
+
+	@property
+	def raw(self):
+		"""The underlying session, without the rate-limit gate (used for OAuth)."""
+		return self._ready()
+
+
+session = _MDBListSession(_RETRY, ('https://api.mdblist.com',))
 _mdblist_token = getSetting('mdblist.token')
 if _mdblist_token:
 	session.headers.update({'Authorization': 'Bearer %s' % _mdblist_token})
 highlight_color = getSetting('highlight.color')
 artPath = control.artPath()
 iconLogos = getSetting('icon.logos') != 'Traditional'
-mdblist_icon = control.joinPath(control.artPath(), 'mdblist.png')
 headers = {}
 headers['Content-Type'] = 'application/json'
 
 def getMDBTopList(self, listType):
 	try:
-		response = session.get(mdblist_baseurl + mdblist_top_list, timeout=20)
+		response = session.get(mdblist_baseurl + mdblist_top_list, timeout=_TIMEOUT)
 		if isinstance(response, dict):
 			return None
 		items = _map_top_list(response, listType)
@@ -62,7 +152,7 @@ def getMDBTopList(self, listType):
 
 def getMDBOfficialLists(self, listType):
 	try:
-		response = session.get(mdblist_baseurl + mdblist_official_list, timeout=20)
+		response = session.get(mdblist_baseurl + mdblist_official_list, timeout=_TIMEOUT)
 		if isinstance(response, dict):
 			return None
 		items = _map_official_list(response, listType)
@@ -117,7 +207,7 @@ def _map_top_list(response, listType):
     return items
 def getMDBItems(url):
 	try:
-		response = session.get(url, timeout=20)
+		response = session.get(url, timeout=_TIMEOUT)
 		if isinstance(response, dict): 
 			log_utils.log(response.error, level=log_utils.LOGDEBUG)
 			return None
@@ -152,7 +242,7 @@ def _map_list_items(response):
 def getMDBUserList(self, listType, addremove=False):
 
     try:
-        response = session.get(mdblist_baseurl + mdblist_user_list + mdblist_page_limit, timeout=20)
+        response = session.get(mdblist_baseurl + mdblist_user_list + mdblist_page_limit, timeout=_TIMEOUT)
         if isinstance(response, dict): 
             log_utils.log(response.error, level=log_utils.LOGDEBUG)
             return None
@@ -231,7 +321,7 @@ def getMDBLikedLists(self, listType):
 def get_user_watchlist(listType):
     try:
         
-        response = session.get(f"{mdblist_baseurl}/watchlist/items", timeout=20)
+        response = session.get(f"{mdblist_baseurl}/watchlist/items", timeout=_TIMEOUT)
         if isinstance(response, dict): 
             log_utils.log(response.error, level=log_utils.LOGDEBUG)
             return None
@@ -268,7 +358,7 @@ def get_user_collection(listType):
         all_raw = []
         url = base_url
         while url:
-            response = session.get(url, timeout=20)
+            response = session.get(url, timeout=_TIMEOUT)
             if isinstance(response, dict):
                 log_utils.log(response.error, level=log_utils.LOGDEBUG)
                 return None
@@ -355,7 +445,7 @@ def get_user_dropped():
         all_raw = []
         url = base_url
         while url:
-            response = session.get(url, timeout=20)
+            response = session.get(url, timeout=_TIMEOUT)
             if isinstance(response, dict):
                 log_utils.log(str(response), level=log_utils.LOGDEBUG)
                 return None
@@ -459,11 +549,11 @@ def manager(name, imdb=None, tvdb=None, tmdb=None, watched=None, season=None, ep
                     import json
                     post = json.dumps(post)
                 if items[select][1] == 'add':
-                    response = session.post(f"{mdblist_baseurl}/watchlist/items/add", data=post, headers=headers, timeout=20)
+                    response = session.post(f"{mdblist_baseurl}/watchlist/items/add", data=post, headers=headers, timeout=_TIMEOUT)
                     action = 'add'
                     listid = 'MDBList Watchlist'
                 if items[select][1] == 'remove':
-                    response = session.post(f"{mdblist_baseurl}/watchlist/items/remove", data=post, headers=headers, timeout=20)
+                    response = session.post(f"{mdblist_baseurl}/watchlist/items/remove", data=post, headers=headers, timeout=_TIMEOUT)
                     action = 'remove'
                     listid = 'MDBList Watchlist'
                 if items[select][1] in ('collection_add', 'collection_remove'):
@@ -473,18 +563,18 @@ def manager(name, imdb=None, tvdb=None, tmdb=None, watched=None, season=None, ep
                     else:
                         collection_post = _cjson.dumps({"shows": [{"ids": {"imdb": imdb}}]})
                 if items[select][1] == 'collection_add':
-                    response = session.post(f"{mdblist_baseurl}/sync/collection", data=collection_post, headers=headers, timeout=20)
+                    response = session.post(f"{mdblist_baseurl}/sync/collection", data=collection_post, headers=headers, timeout=_TIMEOUT)
                     action = 'add'
                     listid = 'MDBList Collection'
                 if items[select][1] == 'collection_remove':
-                    response = session.post(f"{mdblist_baseurl}/sync/collection/remove", data=collection_post, headers=headers, timeout=20)
+                    response = session.post(f"{mdblist_baseurl}/sync/collection/remove", data=collection_post, headers=headers, timeout=_TIMEOUT)
                     action = 'remove'
                     listid = 'MDBList Collection'
                 if items[select][1] == 'dropped_add':
                     import json as _djson
                     from datetime import datetime as _dt
                     _dpost = _djson.dumps({'shows': [{'ids': {'imdb': imdb}, 'dropped_at': _dt.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')}]})
-                    response = session.post(f"{mdblist_baseurl}/sync/dropped", data=_dpost, headers=headers, timeout=20)
+                    response = session.post(f"{mdblist_baseurl}/sync/dropped", data=_dpost, headers=headers, timeout=_TIMEOUT)
                     if response.status_code in (200, 201):
                         mdbsync.insert_dropped([{'imdb': imdb, 'title': name, 'tmdb': str(tmdb or ''), 'tvdb': str(tvdb or '')}], 'shows_dropped', new_sync=False)
                         control.notification(title='MDBList', message='%s added to Dropped' % name, icon=mdblist_icon)
@@ -494,7 +584,7 @@ def manager(name, imdb=None, tvdb=None, tmdb=None, watched=None, season=None, ep
                 if items[select][1] == 'dropped_remove':
                     import json as _djson
                     _dpost = _djson.dumps({'shows': [{'ids': {'imdb': imdb}}]})
-                    response = session.post(f"{mdblist_baseurl}/sync/dropped/remove", data=_dpost, headers=headers, timeout=20)
+                    response = session.post(f"{mdblist_baseurl}/sync/dropped/remove", data=_dpost, headers=headers, timeout=_TIMEOUT)
                     if response.status_code in (200, 201):
                         mdbsync.delete_dropped_items([imdb], 'shows_dropped', col_name='imdb')
                         control.notification(title='MDBList', message='%s removed from Dropped' % name, icon=mdblist_icon)
@@ -504,7 +594,7 @@ def manager(name, imdb=None, tvdb=None, tmdb=None, watched=None, season=None, ep
                 for count in range(len(lists)):
                     i = lists[count]
                     if i[1] == '%s' % items[select][1]:
-                        response = session.post(mdblist_baseurl + items[select][1], data=post, headers=headers, timeout=20)
+                        response = session.post(mdblist_baseurl + items[select][1], data=post, headers=headers, timeout=_TIMEOUT)
                         match = re.search(r'/lists/(\d+)/', i[1])
                         list_id_num = int(match.group(1)) if match else None
                         listid = next((name for name, id in lists2 if id == list_id_num), 'Unknown List')
@@ -567,7 +657,7 @@ def get_mdb_collection_as_json(url, listKind):
         all_raw = []
         current_url = base_url
         while current_url:
-            response = session.get(current_url, timeout=20)
+            response = session.get(current_url, timeout=_TIMEOUT)
             if isinstance(response, dict):
                 log_utils.log(response.error, level=log_utils.LOGDEBUG)
                 return None
@@ -626,7 +716,7 @@ def removeCollectionItems(media_type, imdb_list):
         else:
             post = _json.dumps({'shows': [{'ids': {'imdb': i}} for i in imdb_list]})
             table = 'shows_collection'
-        response = session.post('%s/sync/collection/remove' % mdblist_baseurl, data=post, headers=headers, timeout=20)
+        response = session.post('%s/sync/collection/remove' % mdblist_baseurl, data=post, headers=headers, timeout=_TIMEOUT)
         if response.status_code == 200:
             mdbsync.delete_collection_items(imdb_list, table, col_name='imdb')
             control.trigger_widget_refresh()
@@ -643,7 +733,7 @@ def removeDroppedItems(imdb_list):
         import json as _json
         total_items = len(imdb_list)
         post = _json.dumps({'shows': [{'ids': {'imdb': i}} for i in imdb_list]})
-        response = session.post('%s/sync/dropped/remove' % mdblist_baseurl, data=post, headers=headers, timeout=20)
+        response = session.post('%s/sync/dropped/remove' % mdblist_baseurl, data=post, headers=headers, timeout=_TIMEOUT)
         if response.status_code in (200, 201):
             mdbsync.delete_dropped_items(imdb_list, 'shows_dropped', col_name='imdb')
             control.trigger_widget_refresh()
@@ -654,7 +744,7 @@ def removeDroppedItems(imdb_list):
     except: log_utils.error()
 
 def get_mdb_list_as_json(url, listKind):
-    response = session.get(url, timeout=20)
+    response = session.get(url, timeout=_TIMEOUT)
     if isinstance(response, dict):
         log_utils.log(response.error, level=log_utils.LOGDEBUG)
         return None
@@ -681,7 +771,7 @@ def get_mdb_list_as_json(url, listKind):
 def get_list_items_for_library(url):
     """Fetch all items from an MDBList list URL with mediatype (movie/tvshow) preserved."""
     try:
-        response = session.get(url, timeout=20)
+        response = session.get(url, timeout=_TIMEOUT)
         if isinstance(response, dict):
             log_utils.log(str(response), level=log_utils.LOGDEBUG)
             return None
@@ -727,10 +817,10 @@ def getMDBListIndicatorsInfo():
 
 def mdblistAuth(fromSettings=0):
 	try:
-		response = session.post(
+		response = session.raw.post(
 			'https://api.mdblist.com/oauth/device-authorization/',
 			data={'client_id': _CLIENT_ID, 'scope': 'write'},
-			timeout=20)
+			timeout=_TIMEOUT)
 		if response.status_code != 200:
 			control.notification(title='MDBList', message='Authorization request failed')
 			if fromSettings: control.openSettings('5.4', 'plugin.video.umbrella')
@@ -762,13 +852,13 @@ def mdblistAuth(fromSettings=0):
 				if time_passed >= expires_in:
 					break
 				control.sleep(interval * 1000)
-				poll = session.post(
+				poll = session.raw.post(
 					'https://api.mdblist.com/oauth/token/',
 					data={
 						'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
 						'device_code': device_code,
 						'client_id': _CLIENT_ID},
-					timeout=20)
+					timeout=_TIMEOUT)
 				if poll.status_code == 200:
 					access_token = poll.json().get('access_token', '')
 					refresh_token = poll.json().get('refresh_token', '')
@@ -785,6 +875,7 @@ def mdblistAuth(fromSettings=0):
 		if refresh_token:
 			control.setSetting('mdblist.refresh.token', refresh_token)
 		session.headers.update({'Authorization': 'Bearer %s' % access_token})
+		clear_rate_limit()
 		control.notification(title='MDBList', message='MDBList Authorized Successfully')
 		if fromSettings: control.openSettings('5.4', 'plugin.video.umbrella')
 		return True
@@ -823,7 +914,7 @@ def _refresh_token():
 		resp = session.post(
 			'https://api.mdblist.com/oauth/token/',
 			data={'grant_type': 'refresh_token', 'refresh_token': refresh_token, 'client_id': _CLIENT_ID},
-			timeout=20
+			timeout=_TIMEOUT
 		)
 		if resp.status_code == 200:
 			data = resp.json()
@@ -846,23 +937,15 @@ def get_request(url, post=None, method='GET', _retried=False):
 	try:
 		full_url = f"{mdblist_baseurl}{url}"
 		import json as _json
-		for _attempt in range(2):
-			try:
-				if method == 'DELETE':
-					response = session.delete(full_url, headers=headers, timeout=20)
-				elif post is not None:
-					response = session.post(full_url, data=_json.dumps(post), headers=headers, timeout=20)
-				else:
-					response = session.get(full_url, timeout=20)
-				break
-			except requests.exceptions.ConnectionError:
-				# The server may have committed a watched POST before the connection
-				# failed. Replaying it can create a second history entry.
-				if _attempt == 0 and post is None and method == 'GET':
-					log_utils.log('MDBList get_request: connection reset, retrying with fresh connection...', level=log_utils.LOGDEBUG)
-					session.close()
-				else:
-					raise
+		# Retries come only from the session (one, GETs only): a watched POST may
+		# have been committed before the connection failed, and replaying it can
+		# create a second history entry.
+		if method == 'DELETE':
+			response = session.delete(full_url, headers=headers, timeout=_TIMEOUT)
+		elif post is not None:
+			response = session.post(full_url, data=_json.dumps(post), headers=headers, timeout=_TIMEOUT)
+		else:
+			response = session.get(full_url, timeout=_TIMEOUT)
 		if response.status_code in (200, 201, 204):
 			try: return response.json()
 			except: return {}
@@ -872,6 +955,7 @@ def get_request(url, post=None, method='GET', _retried=False):
 			control.notification(title='MDBList', message='MDBList session expired — please re-authenticate in settings')
 		log_utils.log('MDBList get_request non-2xx: url=%s status=%s body=%r' % (url, response.status_code, response.text[:200]), level=log_utils.LOGDEBUG)
 		return None
+	except MDBListRateLimited: return None
 	except: log_utils.error()
 	return None
 
@@ -1212,9 +1296,9 @@ def _clear_scrobble_session(media_type, imdb, tmdb, tvdb, season, episode):
 	puts finished items back into Finish Watching. 404 means there is no session."""
 	try:
 		post = __import__('json').dumps(_scrobble_item(media_type, imdb, tmdb, tvdb, season, episode))
-		response = session.post('%s/scrobble/clear' % mdblist_baseurl, data=post, headers=headers, timeout=20)
+		response = session.post('%s/scrobble/clear' % mdblist_baseurl, data=post, headers=headers, timeout=_TIMEOUT)
 		if response.status_code == 401 and _refresh_token():
-			response = session.post('%s/scrobble/clear' % mdblist_baseurl, data=post, headers=headers, timeout=20)
+			response = session.post('%s/scrobble/clear' % mdblist_baseurl, data=post, headers=headers, timeout=_TIMEOUT)
 		if response.status_code in (200, 201, 204, 404):
 			log_utils.log('MDBList scrobble session closed: %s imdb=%s tmdb=%s S%sE%s status=%s' % (media_type, imdb, tmdb, season, episode, response.status_code), level=log_utils.LOGDEBUG)
 			return True
@@ -1294,7 +1378,9 @@ def scrobbleReset(imdb, tmdb='', tvdb='', season=None, episode=None, refresh=Fal
 			else: mdbsync.delete_bookmark(imdb, tvdb or '', '', '', tmdb=tmdb)
 		sync_playbackProgress(forced=True)
 		_clr_episode_progress_cache()
-		control.trigger_widget_refresh()
+		# refresh=True is a user action (context menu); skins such as Nimbus only reload
+		# widgets on UpdateLibrary, which is otherwise held to once per 5 minutes.
+		control.trigger_widget_refresh(force=bool(refresh))
 		if refresh: control.refresh()
 		if getSetting('scrobble.notify') == 'true': control.notification(title='MDBList', message='Successfully Removed MDBList playback progress')
 		return True
@@ -1308,7 +1394,10 @@ def sync_playbackProgress(forced=False):
 		items = get_request('/sync/playback')
 		if items is None: return
 		server_ids = set()
+		from resources.lib.modules.playback_progress import has_resume_progress
 		for i in items:
+			# Under 1% is not a resume point; leaving it out of server_ids also drops any stored copy.
+			if not has_resume_progress(i.get('progress')): continue
 			resume_id = str(i.get('id', ''))
 			server_ids.add(resume_id)
 			percent_played = str(i.get('progress', '0'))
@@ -1345,7 +1434,7 @@ def removeWatchlistItems(media_type, imdb_list):
 		else:
 			post = _json.dumps({'shows': [{'imdb': i} for i in imdb_list]})
 			table = 'shows_watchlist'
-		response = session.post('%s/watchlist/items/remove' % mdblist_baseurl, data=post, headers=headers, timeout=20)
+		response = session.post('%s/watchlist/items/remove' % mdblist_baseurl, data=post, headers=headers, timeout=_TIMEOUT)
 		if response.status_code == 200:
 			mdbsync.delete_watchList_items(imdb_list, table, col_name='imdb')
 			control.trigger_widget_refresh()

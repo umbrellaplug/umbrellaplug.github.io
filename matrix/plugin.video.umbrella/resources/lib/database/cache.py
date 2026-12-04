@@ -14,6 +14,55 @@ import xbmc
 import xbmcvfs
 import os
 import fnmatch
+import threading
+
+
+# SQLite messages that mean the cache.db file itself is damaged. "locked"/"busy"
+# are transient and must never be treated as corruption.
+_CORRUPT_MARKERS = ('malformed', 'not a database', 'file is encrypted')
+_recovery_lock = threading.Lock()
+_last_recovery = [0.0]
+_RECOVERY_DEBOUNCE = 30 # seconds; many threads hit the same corrupt file at once
+
+
+def _is_corrupt_error(exc):
+	if not isinstance(exc, db.DatabaseError): return False
+	msg = str(exc).lower()
+	return any(marker in msg for marker in _CORRUPT_MARKERS)
+
+
+def _close_quietly(dbcur, dbcon):
+	try:
+		if dbcur: dbcur.close()
+	except: pass
+	try:
+		if dbcon: dbcon.close()
+	except: pass
+
+
+def _recover_corrupt_cache(exc):
+	"""Delete a corrupt cache.db so the next connection creates a fresh one.
+
+	cache.db only holds re-fetchable data, so losing it is safe. The caller must
+	close its own connection first (Windows cannot delete an open file). Returns
+	True when the file was removed now or by another thread moments ago.
+	"""
+	from resources.lib.modules import log_utils
+	with _recovery_lock:
+		if time() - _last_recovery[0] < _RECOVERY_DEBOUNCE: return True
+		removed = False
+		for path in (control.cacheFile, control.cacheFile + '-journal', control.cacheFile + '-wal', control.cacheFile + '-shm'):
+			try:
+				if os.path.exists(path):
+					os.remove(path)
+					if path == control.cacheFile: removed = True
+			except Exception as remove_exc:
+				log_utils.log('CACHE: could not delete corrupt %s: %s' % (path, remove_exc), level=log_utils.LOGWARNING)
+		if removed or not os.path.exists(control.cacheFile):
+			_last_recovery[0] = time()
+			log_utils.log('CACHE: cache.db was corrupt (%s); deleted it so a fresh cache is created' % exc, level=log_utils.LOGWARNING)
+			return True
+		return False
 
 
 def get_coalesced(function, duration, *args):
@@ -128,15 +177,19 @@ def cache_get(key):
 		if not ck_table: return None
 		results = dbcur.execute('''SELECT * FROM cache WHERE key=?''', (key,)).fetchone()
 		return results
-	except:
+	except Exception as exc:
+		if _is_corrupt_error(exc):
+			_close_quietly(dbcur, dbcon)
+			dbcur = dbcon = None
+			_recover_corrupt_cache(exc)
+			return None # treat as a cache miss; the caller fetches fresh data
 		from resources.lib.modules import log_utils
 		log_utils.error()
 		return None
 	finally:
-		if dbcur: dbcur.close()
-		if dbcon: dbcon.close()
+		_close_quietly(dbcur, dbcon)
 
-def cache_insert(key, value):
+def cache_insert(key, value, _retry=True):
 	dbcon = None
 	dbcur = None
 	try:
@@ -148,19 +201,23 @@ def cache_insert(key, value):
 		dbcur.execute('''CREATE TABLE IF NOT EXISTS cache (key TEXT, value TEXT, date INTEGER, UNIQUE(key));''')
 		dbcur.execute('''INSERT OR REPLACE INTO cache Values (?, ?, ?)''', (key, value, now))
 		dbcur.connection.commit()
-	except db.OperationalError as exc:
-		# A contended optional write must not flood the log with tracebacks.
-		if 'locked' not in str(exc).lower() and 'busy' not in str(exc).lower():
+	except Exception as exc:
+		if _is_corrupt_error(exc):
+			_close_quietly(dbcur, dbcon)
+			dbcur = dbcon = None
+			# Retry once against the fresh file so this result is not lost.
+			if _recover_corrupt_cache(exc) and _retry: cache_insert(key, value, _retry=False)
+		elif isinstance(exc, db.OperationalError) and ('locked' in str(exc).lower() or 'busy' in str(exc).lower()):
+			pass # A contended optional write must not flood the log with tracebacks.
+		else:
 			from resources.lib.modules import log_utils
 			log_utils.error()
-	except:
-		from resources.lib.modules import log_utils
-		log_utils.error()
 	finally:
-		if dbcur: dbcur.close()
-		if dbcon: dbcon.close()
+		_close_quietly(dbcur, dbcon)
 
 def remove(function, *args):
+	dbcon = None
+	dbcur = None
 	try:
 		key = _hash_function(function, args)
 		key_exists = cache_get(key)
@@ -169,11 +226,15 @@ def remove(function, *args):
 			dbcur = get_connection_cursor(dbcon)
 			dbcur.execute('''DELETE FROM cache WHERE key=?''', (key,))
 			dbcur.connection.commit()
-	except:
-		from resources.lib.modules import log_utils
-		log_utils.error()
-	try: dbcur.close() ; dbcon.close()
-	except: pass
+	except Exception as exc:
+		if _is_corrupt_error(exc):
+			_close_quietly(dbcur, dbcon)
+			dbcur = dbcon = None
+			_recover_corrupt_cache(exc) # the entry is gone with the file
+		else:
+			from resources.lib.modules import log_utils
+			log_utils.error()
+	_close_quietly(dbcur, dbcon)
 
 def _hash_function(function_instance, *args):
 	return _get_function_name(function_instance) + _generate_md5(args)
@@ -208,13 +269,19 @@ def cache_clear(flush_only=False):
 			dbcur.execute('''VACUUM''')
 			dbcur.connection.commit()
 			cleared = True
-	except:
-		from resources.lib.modules import log_utils
-		log_utils.error()
-		cleared = False
+	except Exception as exc:
+		if _is_corrupt_error(exc):
+			# DROP/VACUUM cannot run on a damaged file; deleting it clears the cache.
+			_close_quietly(dbcur, dbcon)
+			dbcur = dbcon = None
+			with _recovery_lock: _last_recovery[0] = 0.0 # an explicit clear must not be debounced
+			cleared = _recover_corrupt_cache(exc)
+		else:
+			from resources.lib.modules import log_utils
+			log_utils.error()
+			cleared = False
 	finally:
-		if dbcur: dbcur.close()
-		if dbcon: dbcon.close()
+		_close_quietly(dbcur, dbcon)
 	return cleared
 
 def clearMovieCache():

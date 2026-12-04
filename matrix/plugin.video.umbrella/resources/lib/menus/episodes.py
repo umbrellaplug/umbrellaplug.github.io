@@ -360,7 +360,7 @@ class Episodes:
 				for i in selected_items:
 					succeeded += bool(mdblist.scrobbleReset(imdb=i.get('imdb', ''), tvdb=i.get('tvdb', ''), season=i.get('season'), episode=i.get('episode'), tmdb=i.get('tmdb', ''), refresh=False))
 				mdblist.finishProgressRemoval(succeeded, len(selected_items))
-				control.trigger_widget_refresh()
+				control.trigger_widget_refresh(force=True)
 				if 'plugin.video.umbrella' in control.infoLabel('Container.PluginName'): control.refresh()
 		except:
 			from resources.lib.modules import log_utils
@@ -470,7 +470,7 @@ class Episodes:
 				for i in selected_items:
 					succeeded += bool(customtrakt.scrobbleReset(imdb=i.get('imdb', ''), tvdb=i.get('tvdb', ''), season=i.get('season'), episode=i.get('episode'), tmdb=i.get('tmdb', ''), refresh=False))
 				customtrakt.finishProgressRemoval(succeeded, len(selected_items))
-				control.trigger_widget_refresh()
+				control.trigger_widget_refresh(force=True)
 				if 'plugin.video.umbrella' in control.infoLabel('Container.PluginName'): control.refresh()
 		except:
 			from resources.lib.modules import log_utils
@@ -2975,6 +2975,10 @@ class Episodes:
 
 	def episodeDirectory(self, items, unfinished=False, next=True, playlist=False, folderName=''):
 		from sys import argv # some functions like ActivateWindow() throw invalid handle less this is imported here.
+		if unfinished:
+			# A pause followed by a watched record (on any service) is finished, not unfinished.
+			from resources.lib.modules.resume_superseded import drop_superseded
+			items = drop_superseded(items)
 		unique_items = []
 		seen_episodes = set()
 		for episode_item in items or []:

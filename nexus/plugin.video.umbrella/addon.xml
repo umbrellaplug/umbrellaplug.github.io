@@ -1,4 +1,4 @@
-<addon id="plugin.video.umbrella" name="Umbrella" provider-name="Umbrella" version="6.8.02">
+<addon id="plugin.video.umbrella" name="Umbrella" provider-name="Umbrella" version="6.8.03">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0" />
 		<import addon="script.module.requests" />
@@ -69,7 +69,7 @@
 					!String.IsEmpty(Window(home).Property(context.umbrella.mdblistManager)) +
 					String.StartsWith(ListItem.path,plugin://plugin.video.umbrella/) +
 					String.IsEqual(ListItem.Property(isUmbrella_widget),true) +
-					[String.IsEqual(ListItem.dbtype,tvshow) | String.IsEqual(ListItem.dbtype,movie)]
+					[String.IsEqual(ListItem.dbtype,episode) | String.IsEqual(ListItem.dbtype,tvshow) | String.IsEqual(ListItem.dbtype,season) | String.IsEqual(ListItem.dbtype,movie)]
 				</visible>
 			</item>
 			<item library="resources\lib\context\simklManager.py">
@@ -270,10 +270,12 @@
 			<screenshot>resources/screenshots/screenshot003.jpg</screenshot>
 		</assets>
 		<news>
-[B]Update - v6.8.02 - Nov 16th, 2026[/B]
---[Fix] Resume points work again when an episode or movie is started from a skin widget, an info screen Play button or a skin helper. Umbrella was treating these launches as "Start from beginning". Applies to Trakt, Simkl, MDBList and the other resume sources.
---[Fix] MDBList now keeps only the most recent resume point for each episode or movie.
---[Fix] Episode lists should no longer duplicate after finishing an episode or show, which happened most often with Simkl. Home-screen widget refreshes now wait until Kodi has finished reloading the list after playback.
+[B]Update - v6.8.03 - Dec 4th, 2026[/B]
+--[Fix] Episodes and movies added to the Kodi library play again on Windows. When the show or movie had local artwork, Umbrella failed to read its library details while resolving each source, so every link was skipped and nothing played. Playing the same item from inside Umbrella was not affected.
+--[Fix] Progress Episodes and other lists no longer come up empty or load slowly after Umbrella's cache file is damaged. Umbrella could no longer save to the cache, so it fetched everything again on every load until Trakt temporarily blocked requests. A damaged cache is now detected and replaced with a new one, and Clear Cache works on a damaged cache again.
+--[Fix] Resume points are no longer skipped when Umbrella does not know an item's running time, which happened most often when starting from a TMDb Helper widget. The item started from the beginning without asking. Umbrella now resumes from the saved percentage, and the resume prompt shows that percentage when it cannot show a time.
+--[Fix] Trakt no longer asks you to re-authorize after Kodi starts with an expired login. When two parts of Umbrella renewed the login at the same moment, the second could use the already-replaced key, and Trakt's rejection made Umbrella sign you out. Umbrella now keeps the login the first renewal saved.
+--[Fix] MDBList lists no longer take several minutes to load when MDBList is slow or busy. Umbrella retried each request up to five times and waited as long as MDBList asked between tries; it now retries once. When MDBList rate-limits your account, Umbrella shows a notification with how long the limit lasts and stops sending MDBList requests until it ends, instead of retrying against it.
 </news>
 	</extension>
 

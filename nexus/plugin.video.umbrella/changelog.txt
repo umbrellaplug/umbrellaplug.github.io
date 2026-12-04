@@ -1,4 +1,19 @@
-[B]Update - v6.8.02 - Nov 16th, 2026[/B]
+[B]Update - v6.8.03 - Dec 4th, 2026[/B]
+--[Fix] Episodes and movies added to the Kodi library play again on Windows. When the show or movie had local artwork, Umbrella failed to read its library details while resolving each source, so every link was skipped and nothing played. Playing the same item from inside Umbrella was not affected.
+--[Fix] Progress Episodes and other lists no longer come up empty or load slowly after Umbrella's cache file is damaged. Umbrella could no longer save to the cache, so it fetched everything again on every load until Trakt temporarily blocked requests. A damaged cache is now detected and replaced with a new one, and Clear Cache works on a damaged cache again.
+--[Fix] Resume points are no longer skipped when Umbrella does not know an item's running time, which happened most often when starting from a TMDb Helper widget. The item started from the beginning without asking. Umbrella now resumes from the saved percentage, and the resume prompt shows that percentage when it cannot show a time.
+--[Fix] Trakt no longer asks you to re-authorize after Kodi starts with an expired login. When two parts of Umbrella renewed the login at the same moment, the second could use the already-replaced key, and Trakt's rejection made Umbrella sign you out. Umbrella now keeps the login the first renewal saved.
+--[Fix] MDBList lists no longer take several minutes to load when MDBList is slow or busy. Umbrella retried each request up to five times and waited as long as MDBList asked between tries; it now retries once. When MDBList rate-limits your account, Umbrella shows a notification with how long the limit lasts and stops sending MDBList requests until it ends, instead of retrying against it.
+
+[B]Update - v6.8.02 - Nov 20th, 2026[/B]
+--[Fix] Movies and episodes marked as watched after their resume point no longer show in Finish Watching, show a progress bar, or offer to resume. This uses the watched history of every connected service, because one service can hold an old resume point while another records the watch.
+--[Fix] Starting an episode or movie and stopping or pausing it within the first moments no longer saves a resume point. Nothing under 1% watched is sent to Trakt, Simkl, MDBList, Floppy, Scrob or PunchPlay.
+--[Fix] Resume points under 1% that a service already has saved are now ignored. They no longer appear in Unfinished/Continue Watching lists or as progress on episodes and movies.
+--[Fix] Starting a movie or episode that has a resume point now asks only once. Kodi showed its own Resume/Play from beginning menu, then ignored the answer, so Umbrella had to ask again. Umbrella now handles the prompt itself, or resumes automatically if auto-resume is on. Progress bars still show in skins that use Umbrella's progress (such as Nimbus and Arctic Fuse 3).
+--[Fix] Home-screen widgets now update straight away after you clear an item's progress or remove items with a manager. They could stay unchanged for up to 5 minutes, so a second reset in a row did not remove the item from the widget. In Arctic Fuse 3 the item stayed on the widget until Kodi was restarted.
+--[Fix] The resume prompt shows the correct time. A 16-minute resume point was shown as "16:18:35".
+--[Fix] PunchPlay resume progress in lists now shows the correct percentage.
+--[Fix] The Umbrella - MDBList Manager context menu item now appears for episodes and seasons in widgets, and acts on that episode or season instead of the whole show.
 --[Fix] Resume points work again when an episode or movie is started from a skin widget, an info screen Play button or a skin helper. Umbrella was treating these launches as "Start from beginning". Applies to Trakt, Simkl, MDBList and the other resume sources.
 --[Fix] MDBList now keeps only the most recent resume point for each episode or movie.
 --[Fix] Episode lists should no longer duplicate after finishing an episode or show, which happened most often with Simkl. Home-screen widget refreshes now wait until Kodi has finished reloading the list after playback.

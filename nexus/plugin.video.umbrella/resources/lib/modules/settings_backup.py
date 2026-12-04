@@ -513,6 +513,9 @@ def import_settings():
         _write(control, rollback, serialize_preferences(addon.getSetting, types))
         apply_backup(values, accounts, addon.getSetting, addon.setSetting)
         control.homeWindow.clearProperty('umbrella_settings')
+        # trakt.py only seeds its live access token when empty; drop the pre-import
+        # token so the restored one is used (_TRAKT_TOKEN_PROP in trakt.py).
+        control.homeWindow.clearProperty('umbrella.trakt.access_token')
         control.trigger_widget_refresh(force=True)
         control.dialog.ok(control.lang(40831), control.lang(40834))
     except Exception:
