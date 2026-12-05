@@ -1,4 +1,4 @@
-<addon id="plugin.video.umbrella" name="Umbrella" provider-name="Umbrella" version="6.8.03">
+<addon id="plugin.video.umbrella" name="Umbrella" provider-name="Umbrella" version="6.8.04">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0" />
 		<import addon="script.module.requests" />
@@ -270,12 +270,8 @@
 			<screenshot>resources/screenshots/screenshot003.jpg</screenshot>
 		</assets>
 		<news>
-[B]Update - v6.8.03 - Dec 4th, 2026[/B]
---[Fix] Episodes and movies added to the Kodi library play again on Windows. When the show or movie had local artwork, Umbrella failed to read its library details while resolving each source, so every link was skipped and nothing played. Playing the same item from inside Umbrella was not affected.
---[Fix] Progress Episodes and other lists no longer come up empty or load slowly after Umbrella's cache file is damaged. Umbrella could no longer save to the cache, so it fetched everything again on every load until Trakt temporarily blocked requests. A damaged cache is now detected and replaced with a new one, and Clear Cache works on a damaged cache again.
---[Fix] Resume points are no longer skipped when Umbrella does not know an item's running time, which happened most often when starting from a TMDb Helper widget. The item started from the beginning without asking. Umbrella now resumes from the saved percentage, and the resume prompt shows that percentage when it cannot show a time.
---[Fix] Trakt no longer asks you to re-authorize after Kodi starts with an expired login. When two parts of Umbrella renewed the login at the same moment, the second could use the already-replaced key, and Trakt's rejection made Umbrella sign you out. Umbrella now keeps the login the first renewal saved.
---[Fix] MDBList lists no longer take several minutes to load when MDBList is slow or busy. Umbrella retried each request up to five times and waited as long as MDBList asked between tries; it now retries once. When MDBList rate-limits your account, Umbrella shows a notification with how long the limit lasts and stops sending MDBList requests until it ends, instead of retrying against it.
+[B]Update - v6.8.04 - Dec 5th, 2026[/B]
+--[Fix] AllDebrid playback works again. AllDebrid now gives download links without a file name, and Umbrella rejected every one of them, so it went through all the sources without playing any. Links like these are now accepted from any debrid service, while links to archives and other non-video files are still skipped.
 </news>
 	</extension>
 

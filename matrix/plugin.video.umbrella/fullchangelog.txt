@@ -1,3 +1,6 @@
+[B]Update - v6.8.04 - Dec 5th, 2026[/B]
+--[Fix] AllDebrid playback works again. AllDebrid now gives download links without a file name, and Umbrella rejected every one of them, so it went through all the sources without playing any. Links like these are now accepted from any debrid service, while links to archives and other non-video files are still skipped.
+
 [B]Update - v6.8.03 - Dec 4th, 2026[/B]
 --[Fix] Episodes and movies added to the Kodi library play again on Windows. When the show or movie had local artwork, Umbrella failed to read its library details while resolving each source, so every link was skipped and nothing played. Playing the same item from inside Umbrella was not affected.
 --[Fix] Progress Episodes and other lists no longer come up empty or load slowly after Umbrella's cache file is damaged. Umbrella could no longer save to the cache, so it fetched everything again on every load until Trakt temporarily blocked requests. A damaged cache is now detected and replaced with a new one, and Clear Cache works on a damaged cache again.
