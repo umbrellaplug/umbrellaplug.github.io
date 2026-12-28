@@ -1,0 +1,57 @@
+[B]Update - v6.8.05 - Dec 28th, 2026[/B]
+--[Fix] Marking an episode watched on Trakt no longer shows a failed notification when it worked, and the episode now shows as watched straight away instead of after the next sync.
+--[Fix] Un-hiding your last hidden show on Trakt now shows it again in Umbrella. Umbrella also stops downloading the hidden-shows list from Trakt on every sync when nothing is hidden.
+--[Change] Menus load faster. Cached data and watched history from every tracking service are now stored in a format that takes much less time to read, in testing was about 4 times faster (18s to 4.5s).
+--[Change] Progress Shows no longer works out the same show's watched episodes several times in one load when MDBList, ScrobbleSync, Floppy, Scrob or PunchPlay is your watch history.
+--[Fix] Cached TorBox sources no longer get skipped during AutoPlay with "No torrents found for this user".
+--[Fix] MDBList Finish Watching no longer brings back movies and episodes you finished. After a pause and resume near the end, MDBList kept the resumed session open once the item was marked watched, then saved it as a resume point (often 79%) a few minutes later. Umbrella now closes the session before marking the item watched.
+--[Fix] Pausing at 80% or more no longer marks a movie or episode watched on MDBList. MDBList counted that pause as a finished watch.
+--[Fix] Clearing an MDBList resume point now also works for movies saved without an IMDb ID.
+--[Change] Installing and updating Umbrella takes less time.
+
+[B]Update - v6.8.04 - Dec 5th, 2026[/B]
+--[Fix] AllDebrid playback works again. AllDebrid now gives download links without a file name, and Umbrella rejected every one of them, so it went through all the sources without playing any. Links like these are now accepted from any debrid service, while links to archives and other non-video files are still skipped.
+
+[B]Update - v6.8.03 - Dec 4th, 2026[/B]
+--[Fix] Episodes and movies added to the Kodi library play again on Windows. When the show or movie had local artwork, Umbrella failed to read its library details while resolving each source, so every link was skipped and nothing played. Playing the same item from inside Umbrella was not affected.
+--[Fix] Progress Episodes and other lists no longer come up empty or load slowly after Umbrella's cache file is damaged. Umbrella could no longer save to the cache, so it fetched everything again on every load until Trakt temporarily blocked requests. A damaged cache is now detected and replaced with a new one, and Clear Cache works on a damaged cache again.
+--[Fix] Resume points are no longer skipped when Umbrella does not know an item's running time, which happened most often when starting from a TMDb Helper widget. The item started from the beginning without asking. Umbrella now resumes from the saved percentage, and the resume prompt shows that percentage when it cannot show a time.
+--[Fix] Trakt no longer asks you to re-authorize after Kodi starts with an expired login. When two parts of Umbrella renewed the login at the same moment, the second could use the already-replaced key, and Trakt's rejection made Umbrella sign you out. Umbrella now keeps the login the first renewal saved.
+--[Fix] MDBList lists no longer take several minutes to load when MDBList is slow or busy. Umbrella retried each request up to five times and waited as long as MDBList asked between tries; it now retries once. When MDBList rate-limits your account, Umbrella shows a notification with how long the limit lasts and stops sending MDBList requests until it ends, instead of retrying against it.
+
+[B]Update - v6.8.02 - Nov 20th, 2026[/B]
+--[Fix] Movies and episodes marked as watched after their resume point no longer show in Finish Watching, show a progress bar, or offer to resume. This uses the watched history of every connected service, because one service can hold an old resume point while another records the watch.
+--[Fix] Starting an episode or movie and stopping or pausing it within the first moments no longer saves a resume point. Nothing under 1% watched is sent to Trakt, Simkl, MDBList, Floppy, Scrob or PunchPlay.
+--[Fix] Resume points under 1% that a service already has saved are now ignored. They no longer appear in Unfinished/Continue Watching lists or as progress on episodes and movies.
+--[Fix] Starting a movie or episode that has a resume point now asks only once. Kodi showed its own Resume/Play from beginning menu, then ignored the answer, so Umbrella had to ask again. Umbrella now handles the prompt itself, or resumes automatically if auto-resume is on. Progress bars still show in skins that use Umbrella's progress (such as Nimbus and Arctic Fuse 3).
+--[Fix] Home-screen widgets now update straight away after you clear an item's progress or remove items with a manager. They could stay unchanged for up to 5 minutes, so a second reset in a row did not remove the item from the widget. In Arctic Fuse 3 the item stayed on the widget until Kodi was restarted.
+--[Fix] The resume prompt shows the correct time. A 16-minute resume point was shown as "16:18:35".
+--[Fix] PunchPlay resume progress in lists now shows the correct percentage.
+--[Fix] The Umbrella - MDBList Manager context menu item now appears for episodes and seasons in widgets, and acts on that episode or season instead of the whole show.
+--[Fix] Resume points work again when an episode or movie is started from a skin widget, an info screen Play button or a skin helper. Umbrella was treating these launches as "Start from beginning". Applies to Trakt, Simkl, MDBList and the other resume sources.
+--[Fix] MDBList now keeps only the most recent resume point for each episode or movie.
+--[Fix] Episode lists should no longer duplicate after finishing an episode or show, which happened most often with Simkl. Home-screen widget refreshes now wait until Kodi has finished reloading the list after playback.
+
+[B]Update - v6.8.01 - Nov 14th, 2026[/B]
+--[Feature] Added a read-only mode for Trakt (Settings > Online Services > Trakt). Umbrella still reads your Trakt watched status, lists and resume points but stops reporting playback and marking items watched automatically, so another add-on such as the Trakt add-on can handle that. Marking items watched manually still works.
+--[Fix] Progress Episodes and Progress Shows load much faster, especially on low-power devices such as Fire TV. They now reuse the last list until your watch history or dropped shows change, instead of rebuilding it on every load.
+--[Fix] Simkl no longer reloads every home-screen widget every 30 minutes when nothing has changed.
+--[Enhancement] Progress Shows now lists a show at the top for a week when its new season premieres, matching Progress Episodes.
+--[Fix] Trakt watched indicators and the Trakt Progress and Watched show lists now include every show. Umbrella stopped after the first 100 shows because Trakt returns at most 100 per page.
+--[Fix] MDBList Finish Watching no longer fills up with episodes and movies you finished. Umbrella now closes the MDBList playback session when an item is completed, and resuming past 80% no longer marks it watched early.
+--[Feature] Added MDBList Tools > Clean up finished items in MDBList Finish Watching (also in Settings > Shortcuts). It removes items you already finished that older versions left in Finish Watching, and keeps unfinished items and rewatches in progress.
+--[Fix] Account sync no longer stalls for minutes when Trakt rate-limits requests, so Custom, Floppy, Scrob and PunchPlay sync on time and Kodi closes promptly. Trakt rate-limit waits are now logged, capped at 60 seconds and retried at most twice.
+--[Fix] Simkl Progress Episodes now loads shows in batches using the batch size setting instead of all at once, which avoids rate limits.
+--[Fix] Progress Episodes no longer hides shows with episodes left to watch on devices where date parsing fails, such as Fire TV.
+--[Fix] Fixed the same date-parsing failure in the PunchPlay calendar, episode air time labels and time conversion.
+--[Fix] Watched checkmarks now update after playback even if a brief loading spinner is showing when the list refreshes.
+--[Fix] Season counts for shows without an IMDb ID stay correct when a new episode airs.
+--[Fix] Floppy, Scrob and PunchPlay Progress Episodes now use each show's broadcast time and timezone, so new episodes no longer appear up to a day early outside the US.
+--[Fix] Speed up cached season and episode navigation by deferring HTTP setup and reusing watched progress within each episode list.
+--[Fix] Limit repeated service requests during outages and retain saved show progress when the service cannot be reached.
+--[Fix] Prevent delayed playback refreshes from interrupting Back navigation and skipping the Progress Episodes list.
+--[Fix] Prevent incomplete Trakt activity responses from interrupting Progress Episodes list loading; cached results remain available.
+--[Fix] Log uploads now clearly confirm completion and explain how to use the link. Fixed clipboard copying on cancellation and added an upload timeout.
+--[Fix] Restore the saved language invoker preference after updates without forcing a profile reload. The restored preference takes effect on the next normal Kodi restart.
+--[Fix] Prevent artwork and version lookups from failing during add-on reloads and interrupting startup or account sync.
+--[Fix] Floppy sync cancellation during shutdown or profile reload no longer logs an error.

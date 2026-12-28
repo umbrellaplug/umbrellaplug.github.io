@@ -1,0 +1,1354 @@
+[B]Update - v6.8.05 - Dec 28th, 2026[/B]
+--[Fix] Marking an episode watched on Trakt no longer shows a failed notification when it worked, and the episode now shows as watched straight away instead of after the next sync.
+--[Fix] Un-hiding your last hidden show on Trakt now shows it again in Umbrella. Umbrella also stops downloading the hidden-shows list from Trakt on every sync when nothing is hidden.
+--[Change] Menus load faster. Cached data and watched history from every tracking service are now stored in a format that takes much less time to read, in testing was about 4 times faster (18s to 4.5s).
+--[Change] Progress Shows no longer works out the same show's watched episodes several times in one load when MDBList, ScrobbleSync, Floppy, Scrob or PunchPlay is your watch history.
+--[Fix] Cached TorBox sources no longer get skipped during AutoPlay with "No torrents found for this user".
+--[Fix] MDBList Finish Watching no longer brings back movies and episodes you finished. After a pause and resume near the end, MDBList kept the resumed session open once the item was marked watched, then saved it as a resume point (often 79%) a few minutes later. Umbrella now closes the session before marking the item watched.
+--[Fix] Pausing at 80% or more no longer marks a movie or episode watched on MDBList. MDBList counted that pause as a finished watch.
+--[Fix] Clearing an MDBList resume point now also works for movies saved without an IMDb ID.
+--[Change] Installing and updating Umbrella takes less time.
+
+[B]Update - v6.8.04 - Dec 5th, 2026[/B]
+--[Fix] AllDebrid playback works again. AllDebrid now gives download links without a file name, and Umbrella rejected every one of them, so it went through all the sources without playing any. Links like these are now accepted from any debrid service, while links to archives and other non-video files are still skipped.
+
+[B]Update - v6.8.03 - Dec 4th, 2026[/B]
+--[Fix] Episodes and movies added to the Kodi library play again on Windows. When the show or movie had local artwork, Umbrella failed to read its library details while resolving each source, so every link was skipped and nothing played. Playing the same item from inside Umbrella was not affected.
+--[Fix] Progress Episodes and other lists no longer come up empty or load slowly after Umbrella's cache file is damaged. Umbrella could no longer save to the cache, so it fetched everything again on every load until Trakt temporarily blocked requests. A damaged cache is now detected and replaced with a new one, and Clear Cache works on a damaged cache again.
+--[Fix] Resume points are no longer skipped when Umbrella does not know an item's running time, which happened most often when starting from a TMDb Helper widget. The item started from the beginning without asking. Umbrella now resumes from the saved percentage, and the resume prompt shows that percentage when it cannot show a time.
+--[Fix] Trakt no longer asks you to re-authorize after Kodi starts with an expired login. When two parts of Umbrella renewed the login at the same moment, the second could use the already-replaced key, and Trakt's rejection made Umbrella sign you out. Umbrella now keeps the login the first renewal saved.
+--[Fix] MDBList lists no longer take several minutes to load when MDBList is slow or busy. Umbrella retried each request up to five times and waited as long as MDBList asked between tries; it now retries once. When MDBList rate-limits your account, Umbrella shows a notification with how long the limit lasts and stops sending MDBList requests until it ends, instead of retrying against it.
+
+[B]Update - v6.8.02 - Nov 20th, 2026[/B]
+--[Fix] Movies and episodes marked as watched after their resume point no longer show in Finish Watching, show a progress bar, or offer to resume. This uses the watched history of every connected service, because one service can hold an old resume point while another records the watch.
+--[Fix] Starting an episode or movie and stopping or pausing it within the first moments no longer saves a resume point. Nothing under 1% watched is sent to Trakt, Simkl, MDBList, Floppy, Scrob or PunchPlay.
+--[Fix] Resume points under 1% that a service already has saved are now ignored. They no longer appear in Unfinished/Continue Watching lists or as progress on episodes and movies.
+--[Fix] Starting a movie or episode that has a resume point now asks only once. Kodi showed its own Resume/Play from beginning menu, then ignored the answer, so Umbrella had to ask again. Umbrella now handles the prompt itself, or resumes automatically if auto-resume is on. Progress bars still show in skins that use Umbrella's progress (such as Nimbus and Arctic Fuse 3).
+--[Fix] Home-screen widgets now update straight away after you clear an item's progress or remove items with a manager. They could stay unchanged for up to 5 minutes, so a second reset in a row did not remove the item from the widget. In Arctic Fuse 3 the item stayed on the widget until Kodi was restarted.
+--[Fix] The resume prompt shows the correct time. A 16-minute resume point was shown as "16:18:35".
+--[Fix] PunchPlay resume progress in lists now shows the correct percentage.
+--[Fix] The Umbrella - MDBList Manager context menu item now appears for episodes and seasons in widgets, and acts on that episode or season instead of the whole show.
+--[Fix] Resume points work again when an episode or movie is started from a skin widget, an info screen Play button or a skin helper. Umbrella was treating these launches as "Start from beginning". Applies to Trakt, Simkl, MDBList and the other resume sources.
+--[Fix] MDBList now keeps only the most recent resume point for each episode or movie.
+--[Fix] Episode lists should no longer duplicate after finishing an episode or show, which happened most often with Simkl. Home-screen widget refreshes now wait until Kodi has finished reloading the list after playback.
+
+[B]Update - v6.8.01 - Nov 14th, 2026[/B]
+--[Feature] Added a read-only mode for Trakt (Settings > Online Services > Trakt). Umbrella still reads your Trakt watched status, lists and resume points but stops reporting playback and marking items watched automatically, so another add-on such as the Trakt add-on can handle that. Marking items watched manually still works.
+--[Fix] Progress Episodes and Progress Shows load much faster, especially on low-power devices such as Fire TV. They now reuse the last list until your watch history or dropped shows change, instead of rebuilding it on every load.
+--[Fix] Simkl no longer reloads every home-screen widget every 30 minutes when nothing has changed.
+--[Enhancement] Progress Shows now lists a show at the top for a week when its new season premieres, matching Progress Episodes.
+--[Fix] Trakt watched indicators and the Trakt Progress and Watched show lists now include every show. Umbrella stopped after the first 100 shows because Trakt returns at most 100 per page.
+--[Fix] MDBList Finish Watching no longer fills up with episodes and movies you finished. Umbrella now closes the MDBList playback session when an item is completed, and resuming past 80% no longer marks it watched early.
+--[Feature] Added MDBList Tools > Clean up finished items in MDBList Finish Watching (also in Settings > Shortcuts). It removes items you already finished that older versions left in Finish Watching, and keeps unfinished items and rewatches in progress.
+--[Fix] Account sync no longer stalls for minutes when Trakt rate-limits requests, so Custom, Floppy, Scrob and PunchPlay sync on time and Kodi closes promptly. Trakt rate-limit waits are now logged, capped at 60 seconds and retried at most twice.
+--[Fix] Simkl Progress Episodes now loads shows in batches using the batch size setting instead of all at once, which avoids rate limits.
+--[Fix] Progress Episodes no longer hides shows with episodes left to watch on devices where date parsing fails, such as Fire TV.
+--[Fix] Fixed the same date-parsing failure in the PunchPlay calendar, episode air time labels and time conversion.
+--[Fix] Watched checkmarks now update after playback even if a brief loading spinner is showing when the list refreshes.
+--[Fix] Season counts for shows without an IMDb ID stay correct when a new episode airs.
+--[Fix] Floppy, Scrob and PunchPlay Progress Episodes now use each show's broadcast time and timezone, so new episodes no longer appear up to a day early outside the US.
+--[Fix] Speed up cached season and episode navigation by deferring HTTP setup and reusing watched progress within each episode list.
+--[Fix] Limit repeated service requests during outages and retain saved show progress when the service cannot be reached.
+--[Fix] Prevent delayed playback refreshes from interrupting Back navigation and skipping the Progress Episodes list.
+--[Fix] Prevent incomplete Trakt activity responses from interrupting Progress Episodes list loading; cached results remain available.
+--[Fix] Log uploads now clearly confirm completion and explain how to use the link. Fixed clipboard copying on cancellation and added an upload timeout.
+--[Fix] Restore the saved language invoker preference after updates without forcing a profile reload. The restored preference takes effect on the next normal Kodi restart.
+--[Fix] Prevent artwork and version lookups from failing during add-on reloads and interrupting startup or account sync.
+--[Fix] Floppy sync cancellation during shutdown or profile reload no longer logs an error.
+
+[B]Update - v6.8.00 - Nov 6th, 2026[/B]
+--[Enhancement] Faster menus and results through fewer account checks, less repeated metadata work, and reused TMDb IDs.
+--[Feature] Added Download Manager (in Downloads settings, the Downloads page, and Tools) with live progress, transfer speeds, cancellation, resume for interrupted transfers (even after Kodi restarts), and Remove from list for finished entries.
+--[Feature] Floppy now syncs only what changed instead of your full history. Older Floppy servers still work.
+--[Enhancement] Network logos are now bundled with the add-on, so Imgur is no longer needed.
+--[Enhancement] Added Floppy sync diagnostics to help troubleshoot issues.
+--[Fix] Watched/unwatched, resume points, and watch history now sync reliably across Trakt, Simkl, MDBList, Scrob, and Floppy.
+--[Fix] MDBList Progress Episodes now respects broadcast times and timezones for unaired episodes.
+--[Fix] Floppy: marking a show or season watched marks every episode, and Continue Watching no longer shows finished items.
+--[Fix] Fixed Trakt login, token renewal, and widget actions, and stopped long waits when Trakt is unavailable.
+--[Fix] Fixed empty Specials folders and related pack-size errors.
+--[Fix] Fixed AllDebrid magnet playback with nested file lists.
+--[Fix] Restored artwork views and correct labels for combined Movie and TV search in skins like Nimbus.
+--[Fix] Backing out of source selection now quietly cancels playback.
+--[Fix] General fixes to downloads, saved views, and startup errors, and removed account credentials from debug logs.
+
+[B]Update - v6.7.99 - Oct 30th, 2026[/B]
+--[Fix] Fixed continuous playback stopping after multiple episodes and improved automatic Play Next reliability.
+--[Fix] Fixed episode queue issues, including duplicate episodes, interrupted playback, and manually queued episodes being lost.
+--[Fix] Fixed artwork and loading spinner overlapping during source resolution.
+--[Fix] Fixed occasional episode scraping errors.
+--[Feature] Added Floppy OAuth login with QR code authorization and automatic token renewal. API keys are still supported.
+--[Fix] Improved Floppy watched history syncing, including skipped episodes, specials, and rewatched shows.
+--[Enhancement] Improved Floppy syncing speed, reliability, and handling of connection failures.
+--[Feature] Added IMDb TV show browsing by year and improved TMDb year browsing, with new sorting and rating options.
+--[Feature] Added IMDb movie browsing by year and improved movie year sorting for IMDb and TMDb.
+--[Fix] Fixed stopping a scrape early incorrectly showing "No Sources Found" when sources were already available.
+--[Enhancement] Added optional Prefer Dolby Audio setting to prioritize Atmos, TrueHD, Dolby Digital Plus, and Dolby Digital sources.
+--[Fix] Improved Kodi 22 compatibility and reduced metadata warnings.
+--[Fix] Additional Floppy authorization, caching, synchronization, and error-handling improvements.
+
+[B]Update - v6.7.98 - Oct 27th, 2026 [/B]
+--[Fix] Preserve collected sources when stopping a scrape early and complete provider checks before displaying results.
+--[Fix] Add airdate searches to internal Easynews, FilePursuit and GDrive scrapers while retaining season and episode searches and removing duplicate results.
+--[Fix] Allow internal Plex scraper results to match the selected episode's airdate.
+--[Change] Move Trakt device authentication, token refresh and revocation to auth.trakt.tv ahead of the February 1st, 2027 deadline.
+--[Fix] Use Trakt's returned verification link for the authentication QR code.
+--[Fix] Prevent Premiumize cloud from hanging when refreshing after file deletion with Python invoker reuse enabled.
+
+[B]Update - v6.7.97 - Oct 23rd, 2026 [/B]
+--[Fix] Handle missing Real-Debrid download URLs without a NoneType error and clean up failed magnet resolutions.
+--[Fix] Preserve the original title, IDs, season and episode when retrying failed source resolution.
+--[Fix] Handle missing or malformed Trakt ID lookup responses without an error.
+--[Fix] Prevent provider cache write failures from discarding freshly scraped episode and pack results.
+--[Fix] Prevent an uninitialized playback URL from causing an error when no sources are available.
+--[Fix] Make AllDebrid background magnet cleanup silent, reject empty magnet IDs and resolve playback links before deleting temporary magnets.
+
+[B]Update - v6.7.96 - Oct 22nd, 2026 [/B]
+--[Fix] Further Play Next adjustments for standalone playback, Play Now, automatic countdowns and Still Watching prompts.
+--[Fix] Handle stale Umbrella playback queues and prevent duplicate episode transitions from delayed callbacks.
+--[Fix] Preserve selected Trakt and MDBList resume points and retry seeking briefly when a stream is not ready.
+--[Fix] Preserve queued episode metadata and fill missing details from playback arguments when library metadata is unavailable.
+--[Fix] Apply existing source speed-filter duration defaults when movie or episode runtime is missing.
+
+[B]Update - v6.7.95 - Oct 22nd, 2026 [/B]
+--[Change] Changes made to allow for results scraped by date. Updated version of cocoscrapers will be required for this to work.
+--[Change] Removed reuselanguageinvoker popup on update.
+--[Fix] Fix for instances where playnext window was not popping up as expected.
+--[Fix] Fix for error when deleting a file from premiumize cloud.
+--[Fix] More adjustments for Kodi 22.
+--[Fix] Restructure of language folders for Kodi 22 support.
+
+[B]Update - v6.7.728 - Oct 21st, 2026 [/B]
+--[Change] Changes made to allow for results scraped by date.
+
+[B]Update - v6.7.727 - Oct 21st, 2026 [/B]
+--[Fix] Restructure of language folders for Kodi 22 support.
+
+[B]Update - v6.7.94 - Oct 21st, 2026 [/B]
+--[Fix] Fix for playlist creation clearing playback.
+
+[B]Update - v6.7.93 - Oct 20th, 2026 [/B]
+--[Fix] Changes to introdb api to version 4.
+--[Enhancement] Added option to export and import Umbrella settings due to the number of settings. location: Settings > Umbrella Settings > Export/Import Settings.
+--[Fix] Fix for mdblist in progress shows duplicating.
+--[Change] Made change to allow code to be passed in url when authenticating when possible.
+--[Feature] Added a combined movie and TV search option to the Search menu.
+
+[B]Update - v6.7.92 - Oct 15th, 2026 [/B]
+--[Fix] Fix for incorrect spacing in language string files.
+
+[B]Update - v6.7.91 - Oct 14th, 2026 [/B]
+--[Fix] Soure Prepare Cancel now stops before provider checks.
+--[Feature] Added TV season pack preferences through the source context menu. Source-select, auto-play, and next-episode pre-scrapes try the chosen pack and debrid service, falling back to source selection when unavailable. Explicit source selection bypasses the preference so it can be replaced or cleared.
+--[Change] Added Scrob api key back due to issues with device code authorization.
+--[Change] Moved all similar settings from different providers into a single shared settings section at top of online services.
+--[Change] Progress shows to display properly with the split-id series.
+--[Logging] Handle temporary contention during optional metadata cache writes without repeated error tracebacks. Other database failures remain logged.
+--[Enhancement] Added separate Automatically skip intro and Automatically skip recap settings under Playback. Both default to off and skip without prompting when segment timing data is available.
+--[Fix] SIMKL Progress Episodes and related episode metadata now refresh on the SIMKL service interval even when account activity has not changed.
+--[Fix] SIMKL watchlist sync now reconciles additions, removals and status changes, refreshes widgets after successful updates, and preserves cached lists if a response or database update fails.
+--[Fix] Trakt, SIMKL, MDBList, Floppy, Scrob and PunchPlay now honor their own service intervals with scheduling checks every 30 seconds. Interval changes take effect without restarting; background sync still pauses during video playback.
+--[Fix] Removed duplicate background playback-sync requests for Trakt, MDBList, and Floppy.
+--[Fix] Apply embedded subtitle preferences before accepting the current language. Detect SDH and forced tracks using Kodi track flags and names, including when only the HI or forced preference is enabled.
+--[Fix] MDBList Scrobble Reset no longer marks items watched. Completed playback still updates watched status.
+--[Fix] Made changes for mdblist marking episodes.
+--[Fix] Corrected Monster anthology watched status, season actions, playback resume and progress across tracking providers. Preserved separate TMDB stories and mapped SIMKL seasons correctly. Added anthology-numbered scraping and pack resolution for normal and continuous playback.
+--[Fix] Handle duplicate episode records when upgrading MDBList and custom tracking watched caches.
+
+[B]Update - v6.7.90 - Sept 25th, 2026 [/B]
+--[Fix] Fixed redundant per-show requests during SIMKL season sync by reusing batch responses. Sync should be much faster.
+--[Fix] Changes made for when scrobble is set to local to allow for items to still be marked as watched with online services.
+
+[B]Update - v6.7.89 - Sept 24th, 2026 [/B]
+--[Fix] Sorting change to stop rounding on sizes.
+
+[B]Update - v6.7.88 - Sept 23rd, 2026 [/B]
+--[Enhancement] Added PunchPlay as an optional tracking provider. (Addon Settings > Online Services > PunchPlay)
+--[Change] Moved PunchPlay public categories into Discover Movies and Discover TV Shows alongside the other providers.
+--[Enhancement] Added Skip Intro (credit to kodifitzwell) and Skip Recap options using the continuous playback theme.
+--[Enhancement] Added TorBox cloud folders to source selection with metadata for watched-episode tracking.
+--[Change] Moved continuous playback settings to the Playback tab.
+--[Change] Added import to library from Floppy, Scrob, and Punchplay.
+--[Change] Added Disable Floppy Writes under Umbrella Settings > Online Services > Floppy for users who track playback through other addons.
+--[Change] Incomplete rewatches now show as partially watched.
+--[Change] Removed the TorBox referral option and window.
+--[Fix] Fixed duplicate MDBList Progress Episodes and reduced blank-list delays after playback.
+--[Fix] Improved playback monitoring and reduced unnecessary background and post-playback refreshes.
+--[Fix] Fixed episode counts, including multiple services counts, and cursor sync across devices.
+--[Fix] Fixed duplicate resume prompts and reduced Kodi resume-point warnings.
+--[Fix] Clear Scrobble Progress and unfinished managers now clear remote Scrob/Floppy playback progress and report Scrob, Floppy, and PunchPlay removal failures.
+--[Logging] Reduced logging and restricted playback and refresh diagnostics to Umbrella debug logging.
+
+[B]Update - v6.7.87 - Sept 9th, 2026 [/B]
+--[Fix] Stabilized Scrob Progress episode ordering while preserving sorting options.
+--[Fix] Removed guard for scrobble in first 3 minutes so immediate stops no longer continue to show as playing.
+--[Fix] Fix for progress episodes refreshing episodes with duplicates or none.
+--[Fix] Fix for mdblist getting out of sync on multiple device environments.
+--[Fix] Reduced container refreshes to improve performance.
+
+[B]Update - v6.7.86 - Sept 3rd, 2026 [/B]
+--[Enhancement] Added support for Scrob dropped.
+--[Enhancement] Added support for Scrob device authorization using device token.
+--[Fix] Made changes to custom to increase limit to 1000 items.
+--[Change] Fixed issue with Trakt retries on mark episode as watched.
+--[Fix] Fixed issue where multiple container refreshes were sent after an item was watched.
+--[Fix] Changes made to subtitle module to improve matching and detection.
+--[Fix] Changed to use Scrob's history/next-up endpoint instead of reconstructing from local history.
+--[Fix] Prevented overlapping container refreshes after multi-episode playback, from producing blank or duplicated episode menus.
+--[Fix] MDBList TV show collections now use the show-level collection feed.
+
+[B]Update - v6.7.85 - August 19th, 2026 [/B]
+--[Fix] Fixed hosts.quality setting being used for sorting but not filtering.
+--[Change] Change made for Floppy to use end_date for Watch History sorting.
+--[Fix] Changes made for playlist creation for playnext.
+
+[B]Update - v6.7.84 - August 18th, 2026 [/B]
+--[Enhancement] Added Airlock status and controls to TorBox cloud files, including fresh status after changes.
+--[Change] Removed the TorBox Delete All Cloud Files menu item.
+--[Fix] Continuous-playback dialogs now fall back to the show rating for unrated episodes.
+--[Fix] Standardized direct Progress Episode scraping, refresh, and browse actions across tracking services.
+--[Fix] MDBList completed playback no longer leaves a pause point in Progress Episodes.
+--[Fix] Reduced MDBList Progress Shows loading time by eliminating duplicate per-show metadata requests.
+--[Fix] Progress Episodes from all tracking services now show air information if turned on.
+--[Fix] Simkl Progress Episodes now advances after an episode is marked watched.
+--[Fix] Continuous playback now preserves a queued third episode at playback end.
+--[Fix] Play Random now starts a fresh continuous-playback playlist.
+--[Change] Added direct progress scrape settings for new providers. 
+--[Fix] Added support for custom lists from Floppy.
+--[Change] Success and Fail messages for add and remove from lists.
+
+[B]Update - v6.7.83 - August 15th, 2026 [/B]
+--[Fix] Added guard for clearing playlist to avoid play next not working.
+--[Fix] Added thread limits to tmdb to avoid lockups on lower end devices.
+--[Change] Removed Simkl Unfinished.
+
+[B]Update - v6.7.82 - August 13th, 2026 [/B]
+--[Change] Reorganized My TV Shows and My Movies to put lists under providers names. Ex: My TV Shows > Trakt > Progress Episodes
+--[Change] Added support for Scrob. (https://github.com/ellite/scrob)
+--[Change] Added support for Floppy. (https://github.com/dannyvfilms/Floppy)
+--[Change] Changed labels throughout providers to be consistent.
+--[Change] Added support for dropped to all calendar lists.
+--[Change] Added support for 3 digit episode numbers from manthock.
+--[Change] Management Tools Sections and Managers in context menu updated to add all available options for each provider.
+--[Change] Fixed pagination showing Next Page (None) in some instances.
+--[Change] Support for lists add from more providers.
+--[Change] Changes made to avoid double scrobbles.
+--[Change] Fixed My TV Shows and My Movies being incorrectly gated.
+--[Fix] Added pagination for user lists.
+--[Change] Made all force sync show progress dialogs.
+--[Fix] Change made for database on android 14 devices.
+--[Change] Change made to allow for sorting networks by popularity.
+--[Change] Change to playlist creation to avoid duplicate episodes.
+--[Change] MdbList Calendar added.
+--[Fix] Changes made for providers to clear cache on full history sync to avoid stale progress indicators.
+--[Change] Moved custom trakt provider behind developer options.
+--[Fix] Added pagination to MDBList History.
+--[Fix] Added progress for sync when changing watch indicators.
+--[Change] Made change so that tv and movie lists only showed up if those types of items are present in scrob user lists.
+--[Fix] Fix for resume on trakt resetting banner to 0.
+--[Fix] Fix to send separate stop event on Floppy to remove now playing banner.
+--[Fix] Runtime duration for mdblist fixed.
+--[Fix] Fix for hiding collection items from trakt.
+--[Change] Change made for Trakt scrobble on pause.
+--[Fix] Made changes to the way counts are done when using Simkl
+--[Change] Menus changed to group lists from services together. 
+--[Change] Added more mdblist lists for tv and movies like watched.
+--[Fix] Removed timestamp from Simkl scrobble. Now uses server time.
+--[Fix] Made sure scrobble fails no longer show when scrobble notifications are disabled.
+--[Fix] Change for settings reads for apple devices to fix long delays.
+
+[B]Update - v6.7.81 - July 13th, 2026 [/B]
+--[Fix] Fix to clear cache on show episode and season counts when episode count does not match cache.
+
+[B]Update - v6.7.80 - July 9th, 2026 [/B]
+--[Fix] Fix for Trakt Episode progress giving reduced amount of items.
+
+[B]Update - v6.7.79 - June 29th, 2026 [/B]
+--[Fix] Fixed issue for incorrect time format causing double scrapes.
+
+[B]Update - v6.7.78 - June 22nd, 2026 [/B]
+--[Change] Added support for Collection from MDBList. Add/Remove/View
+--[Change] Added official lists from MDBList.
+--[Fix] Fix for MDBList Watchlist and Collection pagination.
+--[Change] Added support for "dropped" in MDBList.
+--[Change] Added support for pause actions on simkl and mdblist.
+--[Fix] System service changed to use daemon for users getting shutdown errors.
+--[Fix] Reverted change for cloud scrapers from using startwith to in.
+--[Fix] Added a fix for tmdb pagination not working correctly after page 1.
+--[Change] Added setting for tmdb pagination to be enabled/disabled.
+--[Change] MDBList change for refereshing list on episode completion.
+--[Change] MDBList episodes in progress no longer uses cache when reloading after watching an episode.
+--[Change] Added window property to refresh trakt list after an item removal instead of getting from cache.
+--[Change] Added "Finish Watching" for local tracking.
+--[Fix] Changed make_settings_dict to use ET instead of minidom.
+--[Fix] Change made for updating watch history table when an item has been marked as unwatched.
+--[Fix] Correction to make authorizations open the correct settings after authorization is complete. Wrong due to removing 3 sections from settings.
+--[Fix] Changes made to allow for download of packs.
+--[Change] Changes made to attempt to comply with Trakt 250 item limits.
+
+[B]Update - v6.7.77 - May 26th, 2026 [/B]
+--[Fix] Small fix pushed for blank My TV Shows and My Movies menus.
+
+[B]Update - v6.7.76 - May 26th, 2026 [/B]
+--[Change] Made Main menu, Movies, TV Shows, My Movies, and My TV Shows all dynamic menus that can be enabled, disabled, re-ordered, or custom shortcuts can be added.
+--[Change] Added option to prefer smaller file sizes in source select.
+--[Fix] Change made to prevent multiple threads when resolving rd from causing users to get rate limited. Threading using semaphore limit of 3.
+--[Fix] Downloads now pad single digits with a leading zero on folder name and file name.
+--[Change] Change to cloud scrapers to reduce number of false matches.
+--[Fix] Changes made for season pack on torbox when downloading being named file-hash instead of source file name.
+--[Fix] Changes made for local tracking and marking movies.
+--[Change] Change made so that dropping a show on trakt immediately updates.
+--[Change] Added a new setting to filter known infringing filenames from rd. Setting added to rd section in settings.
+--[Change] Added Finish Watching for MDBList for movies and shows. (if you do not want it, just hide it)
+--[Change] Added the ability to browse addons for shortcut creation.
+--[Change] Added the ability to select icons from skin, umbrella, or custom url when setting a custom shortcut.
+--[Change] Added shortcut folders. The option is under Tools.
+--[Change] Added ability to edit custom items. Label, icon, or path.
+--[Change] Added ability to use kodi built in functions as custom items. (Reload Skin or Exit Kodi)
+--[Fix] Change made for plex authorization.
+
+[B]Update - v6.7.75 - May 14th, 2026 [/B]
+--[Fix] Change for case sensitivity on hash comparison in Torbox. -credit to SoMe0nE-BG
+--[Change] Added option to add year in tv show title. Settings, TV Shows, Show Year in TV Show title
+
+[B]Update - v6.7.74 - May 14th, 2026 [/B]
+--[Change] Changes made for sorting. Quality, Provider, Size / Quality, Size, Provider / Provider, Quality, Size / Provider, Size, Quality / Size, Quality, Provider / Size, Provider, Quality. Thanks to Fen or POV for sort methods.
+--[Change] Change made to include year in folder name when downloading for shows.
+--[Change] Removed Torbox referral screen. Thank you to anyone who referred!
+
+[B]Update - v6.7.73 - May 13th, 2026 [/B]
+--[Change] Torbox moved to device auth. You will need to re-authorize.
+--[Change] Changed MDBList to use Device Auth now instead of apikey. Will need to re-authorize.
+--[Change] Added retry for Easynews. Also added option to enable/ disable seekable for easy news links in settings.
+--[Change] Added Torbox referral link to Torbox settings. Thank you to all who have referred.
+--[Change] Added "liked lists" from MDBList.
+--[Change] Moved Anime from getting list from imdb (no longer working) to use SIMKL trending daily file.
+
+[B]Update - v6.7.72 - May 11th, 2026 [/B]
+--[Fix] Made change where episode data is coming from tmdb instead of trakt to reduce calls to trakt.
+--[Fix] Change made for RD when infringing file is returned.
+--[Fix] Fix for crash during playback when using certain skins due to closeAll() causing the skin to attempt to access a destroyed window.
+
+[B]Update - v6.7.71 - May 8th, 2026 [/B]
+--[Fix] Change to Torbox cloud scraper to respect timeout.
+--[Fix] Reverted Trakt back to 1,000 limit due to issues with crashing and freezing on lower limit.
+--[Fix] Made changes for Trakt api call to continue to use extended=full until trakt api changes to send fill information without that parameter.
+
+[B]Update - v6.7.70 - May 6th, 2026 [/B]
+--[Change] Changes made for page limit with new Trakt 250 limit.
+--[Change] Changes made in the resolve code for packs.
+--[Change] Changes made to avoid failded scrobble notification on a watched item.
+--[Change] Changes made to Trakt api to comply with new 250 pagination limit that starts in June. If you have large lists and large amounts of watch history I would switch to a different service.
+
+[B]Update - v6.7.69 - April 30th, 2026 [/B]
+--[Change] Removed DMM Cache check due to users having issues with cached vs uncached.
+
+[B]Update - v6.7.68 - April 30th, 2026 [/B]
+--[Fix] Fix for "no sources" when using real-debrid.
+
+[B]Update - v6.7.67 - April 30th, 2026 [/B]
+--[Fix] Fix added for uncached torrents from RD.
+--[Fix] Fix where several menu items in tools list were opening wrong settings page.
+--[Fix] Fix for bug where a fresh install would default to Trakt for watch indicators without Trakt being authenticated.
+--[Change] Added DMM cache check as an option. Turn off to have all RD as unchecked again. Turn on for cached vs uncached.
+--[Change] Added new filter for ai upscale.
+--[Change] Added fix for year missing on re-scrape.
+
+[B]Update - v6.7.66 - April 22nd, 2026 [/B]
+--[Fix] Changes for more Trakt reductions in results from api.
+--[Fix] Made changes to hidden/ dropped items from progress.
+--[Fix] Made changes for scrobble reset showing wrong service in title.
+--[Fix] Change made to settings to allow Watch History and Indicators to show when no online services are enabled.
+--[Fix] Changed ah2 and arctic fuse style playnext window skins to look the same on all skins.
+--[Fix] Scrobble reset option added for MDBList Manager.
+--[Fix] Made changes for mdblist marking episode or season as watched from mdblist manager.
+--[Fix] Made changes for calculation of total episodes when using mdblist.
+--[Change] Added DMM cache check for RD results. Credit to kodifitzwell for the method.
+--[Fix] Made changes for error after backing out of source selection.
+
+[B]Update - v6.7.65 - April 8th, 2026 [/B]
+--[Change] Set simkl to use percent watched on "start" when resuming.
+--[Fix] Bug fix for real debrid cloud scraper.
+--[Fix] Bug for for double marking from trakt.
+
+[B]Update - v6.7.64 - April 7th, 2026 [/B]
+--[Change] Made changes for trakt re-try logic.
+--[Fix] Changed MDBList scrobble episode due to errors from api.
+
+[B]Update - v6.7.63 - April 7th, 2026 [/B]
+--[Change] Added fix for episodes without runtimes to prevent false values.
+--[Fix] Added MDBList to services checked when loading my tv shows or my movies.
+
+[B]Update - v6.7.62 - April 1st, 2026 [/B]
+--[Change] Made changes to allow users to set number of batches to use for Trakt. Settings: General > Performance
+--[Fix] Fixed issue with old hidden shows causing dropped not to sync from Trakt. You will need to "Drop" any shows previously hidden.
+
+[B]Update - v6.7.61 - Mar 30th, 2026 [/B]
+--[Change] Made changes to the trakt force sync to no longer delete database and added individual option to do it.
+--[Fix] Fix for Trakt sync error causing endless sync when user has no liked lists.
+--[Fix] Made a change to mark episode as watched using a thread to stop blocking other processses.
+--[Fix] Moved prescrape variables to homescreen properties instead of player window properties to avoid race conditions.
+--[Fix] Real-Debrid error notifications (internal_error, connection errors) are now suppressed during background pre-resolve so they no longer pop up on-screen mid-playback.
+--[Fix] Fixed Real-Debrid server notifications setting being ignored.
+--[Fix] Changes for playnext total time remaining calculation.
+--[Fix] Changes to the way json is read back from kodi.
+--[Fix] Changes for those using reuselanguageInvoker
+--[Fix] Changes for trakt key and storage.
+--[Change] Changed the way online services popup and scrobble services popup looked. motivated by pov so credit to kfw.
+
+[B]Update - v6.7.60 - Mar 25th, 2026[/B]
+--[Fix] Made force trakt sync delete actual local database file first to fix malformed trakt databases.
+--[Change] Removed ISO files from results.
+
+[B]Update - v6.7.59 - Mar 24th, 2026[/B]
+--[Change] Updated for new offcloud api changes.
+--[Fix] Simkl sorting fix for movies.
+--[Fix] Trakt sorting for data_watched on movies and others..
+--[Fix] Fix for double scrobble when onPlayBackStopped and onPlayBackEneded have already run.
+--[Fix] Made changes to endpoints being called for mdblist scrobble and mark as watched.
+
+[B]Update - v6.7.58 - Mar 17th, 2026[/B]
+--[Fix] Changes made to trakt to try to fix issues with Trakt sync causing out of memory error and crashing kodi.
+
+[B]Update - v6.7.57 - Mar 16th, 2026[/B]
+--[Fix] Fix for issues with Trakt Sync causing crashes.
+
+[B]Update - v6.7.56 - Mar 16th, 2026[/B]
+--[Fix] Threading change for Trakt sync to stop crashes.
+--[Fix] Changes for skin detection to avoid heavy processing when checking for skin.
+
+[B]Update - v6.7.55 - Mar 15th, 2026[/B]
+--[Info] You may need to go to Tools > Trakt Management and Force Sync with Local database
+--[Info] You may need to go to Tools > Simkl Management and Force Sync with Local database
+--[Change] Added Academy Award Winners movies and New TV Shows (TMDb).
+--[Fix] Changes for Trakt API updates limiting to 10.
+--[Change] Setting for Watched and Indicators changed to only show available serrvices.
+--[Fix] MDBList pagination settings corrected.
+
+[B]Update - v6.7.54 - Mar 13th, 2026[/B]
+--[Changes] Changes made to logging to make sure no keys or tokens are logged.
+--[Fixes] Bug fixes.
+--[Change] Made changes to the way tmdb years worked to pull most popular shows and movies for each year.
+--[Fix] Changed local tracking for for tv shows to work. Added option for progress episode and progress shows from local tracking.
+--[Change] Added scrobble reset options to mdblist manager, simkl manager, and modified scrobble reset to only affect the interface if being done from service set as primary.
+--[Change] Made change to how cache was handled for simkl to avoid multiple calls to /sync/watched/
+--[New] Enabled source select with continuous playback. No longer overwrites setting and auto-plays when set to source select.
+--[Change] Any service set to mark as watched will now also simulataneously scrobble.
+--[Change] Added scrobble start for "Now Watching" on dashboard.
+--[Change] Made control detect and store what skin is being used. All calls made to refresh widget now check the skin first to determine refresh method.
+--[Change] Added options to hide "In-Progress" lists in TV Shows for services not being used for watch history/ scrobbling.
+--[Fix] Changes made to check more window properties when playing a pre-scraped item to resolve issue where previously pre-scraped shows were playing when selecting an entirely different show.
+--[Change] YOU WILL NEED TO SET YOUR WATCH COUNT INDICATORS SETTING in the online services tab.
+--[Change] Modified settings to combine all services to one online-services tab. This is a very early beta and I expect issues.
+--[New] Added MDBList watch history and scrobble.
+--[New] Added Simkl scrobble ability. (Stop and Resume Points from Simkl)
+--[Fix] Changed Trakt Episodes Progress to respect pagination setting and page limit correctly.
+--[Change] Made tmdb watchlist respect watchlist sorting from settings.
+--[New] Added sorting options for tmdb lists in Settings: General for movies and TV Shows for shows.
+--[Fix] Fixed custom trakt token not being saved correctly for reuse when using a custom trakt client id and secret.
+--[New] Added TMDb Watchlist.
+--[Change] Changed art locations so icons would not need to be reloaded on each update.
+--[Change] Added tinyurl as a fallback for long tmdb v4 authorization urls.
+
+[B]Update - v6.7.53 - Feb 21st, 2026[/B]
+--[Removed] imdb user id in settings and lists from imdb user removed.
+--[New] Episode level art customization added.
+--[New] TMDdb v4 List Support Added.
+--[New] TMDdb v4 lists can be imported into the Kodi library using the existing list import functionality, alongside Trakt lists and MDBList lists.
+--[Fix] Changed method for Trakt lists to use page numbers.
+--[Fix] Resolved issue with genres by decade ending in 2024.
+--[Fix] Removed IMDd Lists that were restricted to 25 results.
+--[Fix] Trakt Pagination API changes to comply with Trakt's new requirements.
+--[Fix] Corrected auto-import list manager not remembering which lists were previously selected when reopening.
+--[Fix] Fixed typo in tvshows worker causing some items to not have tvdb populated.
+--[New] Added ability to import MDBList user lists into the Kodi library (one-time and automatic)
+--[New] "Select Lists to Auto-Import" now lets you choose between Trakt and MDBList and TMDb lists, with the total count of all lists shown in the settings.
+--[New] The auto-import list count shown in settings now reflects the total across both Trakt and MDBList and TMDb combined
+--[Fix] Cleaned up and removed some unused or no longer needed settings.
+--[Change] Added support for Trakt dropped instead of hidden.
+--[Fix] Real-Debrid Authorization: Fixed the QR code randomly not appearing on the authorization prompt. 
+
+[B]Update - v6.7.52 - Nov 4th, 2025[/B]
+--[Fix] Fixed alldebrid cloud scraper not working.
+--[Fix] Fixed issue with items found in one cloud scraper showing as duplicates for every provider enabled.
+--[Fix] Fixed alldebrid cloud browsing and debrid packs.
+--[Change] Added new option to use alternate Real-Debrid API endpoint (app.real-debrid.com) in settings.
+
+[B]Update - v6.7.51 - Oct 29th, 2025[/B]
+--[Fix] Fixed custom artwork to pull fanart correctly from tmdb. Thanks Adam!
+--[Fix] Fixed where library items would crash on scraping due to blank fanart from library scraper.
+--[Fix] Updated for All-Debrid API changes.
+
+[B]Update - v6.7.50 - July 29th, 2025[/B]
+--[Fix] Made some changes to exception handling code in service.py to show exceptions better.
+
+[B]Update - v6.7.49 - July 29th, 2025[/B]
+--[Info] You may need to re-authorize Trakt due to changes to the authorization code in the addon. Go to Settings: General then Indicators and make sure it is set to Trakt after re-authorizing.
+--[Fix] Quick fix for Trakt authorization issue.
+
+[B]Update - v6.7.48 - July 28th, 2025[/B]
+--[Info] You may need to re-authorize Trakt due to changes to the authorization code in the addon. Go to Settings: General then Indicators and make sure it is set to Trakt after re-authorizing.
+--[Change] Multiple changes to Trakt module and handling of tokens.
+--[Change] Made changes to playnext code to address issue with last episode in season.
+--[Change] Made changes to the cloud scraper code to avoid sending None or empty titles.
+
+[B]Update - v6.7.47 - July 1st, 2025[/B]
+--[Change] Made changes to Trakt code for time. Thanks kodifitzwell
+
+[B]Update - v6.7.46 - June 16th, 2025[/B]
+--[Change] Modified MDBList add and remove to only use watchlist and static lists.
+--[Change] Suggested library change from PR request.
+--[Fix] Fixed issue with mdblists and tv shows.
+--[Fix] Made changes to mdblist api url used for lists and fixed ai generated lists not working.
+
+[B]Update - v6.7.45 - April 7th, 2025[/B]
+--[Fix] Fixed issue with mdblists and tv shows.
+--[Change] Added support for adding/ removing from MDBList Static Lists.
+--[Change] Changed qr generation on rd codes to use direct verification url.
+--[Change] Added dynamic qr_code creation for all prompts.
+--[Change] Renamed all artwork in common folder to use custom names to avoid conflicts with skins.
+
+[B]Update - v6.7.44 - April 7th, 2025[/B]
+--[Change] Added support for adding/ removing from MDBList Static Lists.
+--[Change] Changed qr generation on rd codes to use direct verification url.
+--[Change] Added dynamic qr_code creation for all prompts.
+--[Change] Renamed all artwork in common folder to use custom names to avoid conflicts with skins.
+
+
+[B]Update - v6.7.43 - April 3rd, 2025[/B]
+--[Change] Added support for MDblist Watchlist.
+--[Fix] Change in colorpick code.
+--[Info] MDBList will be changed to use local cache in a future update.
+
+[B]Update - v6.7.42 - Mar 10th, 2025[/B]
+--[Fix] Quick fix for counts not showing correctly in season views.
+
+[B]Update - v6.7.41 - Mar 4th, 2025[/B]
+--[Fix] Fixed shortcuts not opening settings to correct tabs.
+--[Fix] Changed viewtypes selection to no longer use a popup to avoid an error causing crashes.
+
+[B]Update - v6.7.40 - Feb 26th, 2025[/B]
+--[Info] If you are using Trakt you may need to set your indicators to Trakt in Settings: General for items to be shown watched or unwatched correctly.
+--[Fix] Quick fix for all debrid issue caused by changing API to v4.1
+
+[B]Update - v6.7.39 - Feb 24th, 2025[/B]
+--[Change] Changed changelog to now only be the latest changes.
+--[Change] Reverted to using original reuselanguage invoker code using element tree.
+--[Fix] Updated All-Debrid to use latest API changes for auth and magnet status.
+--[Fix] User Agent adjustment for logs.
+--[Change] Added scrollbar for source select screen.
+--[Change] Added Play Trailer Select to context menu inside addon for movies and tv shows.
+--[Change] Removed all Simkl integration.
+--[Change] Added custom art for seasons.
+--[Change] Added Context Menu Items for Customize Artwork
+--[Change] Added TV Shows custom art.
+--[Change] Added 0 count in for unwatched content. 
+--[Change] Added use Fanart for thumb.
+--[Change] Added confirmation windows when authorizing services to use for indicators if available.
+--[Change] Modifed similar from library function for speed.
+--[Change] Removed function to cache list of movies in library.
+--[Change] Made indicators option in Settings General dynamic based on the services you have authorized.
+--[Fix] Changes to using ThreadPool.
+
+[B]Update - v6.7.36 - Jan 23rd, 2025[/B]
+--[Fix] Increased number of results available from real-debrid for cloud scraping.
+--[Fix] Changed criteria for TorBox links.
+
+[B]Update - v6.7.35 - Jan 10th, 2025[/B]
+--[Fix] Made changes to amount of time to try each RD magnet file to reduce wait with dead real debrid files.
+--[Fix] Made changes to allow for unchecked items to show save to cloud in context menu.
+--[Fix] Made changes for AllDebrid for show packs.
+
+[B]Update - v6.7.34 - Jan 9th, 2025[/B]
+--[Fix] Changes for TorBox pack browsing.
+--[Fix] Adjusted where files were deleted from cloud if save to cloud is not set for TorBox and pack browsing.
+--[Fix] Changes for Real-Debrid to allow pack browsing files are still unchecked and may not work.
+--[Fix] Changes to scraping window to fix errors for updating control 5000 when not being used.
+--[Change] Removed uncached EasyDebrid results.
+
+[B]Update - v6.7.33 - Jan 3rd, 2025[/B]
+--[Fix] Changes in title searching format for plex.
+--[Fix] Changes in sources to support composite.
+--[Change] Added prompt for cloud delete from Torbox and added usenet files also.
+--[Credit] Thanks to user zenhuw for his plex fix contributions.
+
+[B]Update - v6.7.32 - December 27th, 2024[/B]
+--[Fix] Used changes from kodifitzwell for TorBox cloud scraping and playing from cloud.
+--[Change] Used updates from kodifitzwell for TorBox for usenet.
+
+[B]Update - v6.7.31 - December 26th, 2024[/B]
+--[Change] Made changes to the cache torrent function for TorBox.
+--[Change] Made context menu use highlight color for Umbrella Settings
+--[Fix] Changes in module loads for internal and cloud scrapers.
+--[Fix] Change in way Trakt regular expression for list was handled.
+--[Fix] Change to source_utils for title regedit.
+--[Fix] Fixed error in code comparing string literal.
+
+[B]Update - v6.7.30 - December 23rd, 2024[/B]
+--[Fix] Added fix for TorBox files being skipped on autoplay.
+--[Change] Added function to clear all files from TorBox cloud.
+
+[B]Update - v6.7.29 - December 21st, 2024[/B]
+--[Fix] Quick fix for context menu on source results.
+
+[B]Update - v6.7.28 - December 20th, 2024[/B]
+--[Changes] Added TorBox, EasyDebrid, and Offcloud. Credit to kodifitzwell.
+--[Info] Thanks DaleAlanC for allowing use of your TorBox for testing.
+--[Info] Thanks Peter for allowing use of your Offcloud for testing.
+--[Fix] Made authorization and revokes return to settings.
+--[Fix] Fixed provider highlight for uncached torrents from Offcloud.
+--[Fix] Removed logging causing hang when searching sources.
+--[Info] With 3 providers being added at once I expect bugs. Please let me know if any issues come up. Issues on github will be reopened.
+
+[B]Update - v6.7.27 - November 25th, 2024[/B]
+--[Change] AD
+
+[B]Update - v6.7.26 - November 25th, 2024[/B]
+--[Change] Adjustments made for rd workaround and max amount of downloads.
+
+[B]Update - v6.7.25 - November 23rd, 2024[/B]
+--[Change] Added workaround for RD. Thank you Peter.
+
+[B]Update - v6.7.24 - November 6th, 2024[/B]
+--[Change] Added language filter setting to several trakt lists. Enable in settings Trakt section.
+--[Workaround] Added workaround from Peter for RD returning empty hash lists.
+--[Logging] Logging added for when temp fix is used.
+
+[B]Update - v6.7.23 - October 16th, 2024[/B]
+--[Fix] Modified rescrape with all providers.
+
+[B]Update - v6.7.22 - October 8th, 2024[/B]
+--[Changes] Added code needed for comet debrid tokens.
+--[Changes] Removed several "open settings" entries due to kodi 21 opening settings to first page every time.
+
+[B]Update - v6.7.1 - September 13th, 2024[/B]
+--[Fix] Fixed MDBList to not be limited to 20 results.
+--[Fix] Fixed scraper dialog not showing correctly on TV Shows from library.
+--[Changes] Re-added the ability to use default kodi prompts for scraping dialog.
+
+[B]Update - v6.7.0 - August 23rd, 2024[/B]
+--[Fix] Please go to kodi settings and clear any settings set for "Play next video automatically". This is likely been set to "Episodes" previously by Umbrella.
+--[Fix] Playlist generation code changed for kodi 21.1 changes.
+--[Changes] Metahandler requirement removed and local tracking added from Infinity.
+--[Changes] Scraping windows and progress windows updated and changed. credit kodifitzwell
+--[Changes] Window monitor implemented.
+--[Changes] Episodes use a global variable instead of checking kodi version multiple times.
+--[Changes] Episodes handle playlists.
+--[Changes] Epsiodes use highlight color for next button text color.
+--[Changes] Added getProviderColors function to control. 
+--[Changes] Added refresh_contextProperties to control. 
+--[Changes] Modified darkColor function in control. 
+--[Changes] large amount of changes to the player module and how playlists are built for playnext. 
+--[Credit] A lot of the changes in this version come from infinity. credit and thanks to kodifitzwell
+--[Fix] TVShows tvshowDirectory function modified for situations where meta was not passed in so flatten function had no total seasons to compare to.
+--[Fix] Made changes to playnext using subtitles to return default time when no subtitles are found. thanks adam
+
+[B]Update - v6.6.64 - July 29th, 2024[/B]
+--[Fix] Fixed removed function from TMDb movie class.
+
+[B]Update - v6.6.63 - July 27th, 2024[/B]
+--[Fix] Changed set_info function to no longer unquote paths.
+--[Fix] Fixed bug where trakt lists with same number as limit still showed the next button.
+--[Change] Added ability to use tmdb.org for api calls instead of themoviedb.org.
+
+[B]Update - v6.6.62 - July 18th, 2024[/B]
+--[Fix] Fixed setting for building playlist for next season when playnext was not enabled.
+
+[B]Update - v6.6.61 - July 17th, 2024[/B]
+--[Fix] Fixed broken season flatten.
+
+[B]Update - v6.6.60 - July 17th, 2024[/B]
+--[Change] Added code to use season artwork for unreleased episodes. (discord poll)
+--[Change] Changed Actor search to use tmdb instead of imdb.
+
+[B]Update - v6.6.59 - July 10th, 2024[/B]
+--[Fix] Added code to catch blank values on clearlogo for seasons.
+
+[B]Update - v6.6.58 - July 8th, 2024[/B]
+--[Change] Added option to use custom background for addon fanart. General settings.
+--[Fix] Corrected anime section to new imdb website format and urls.
+
+[B]Update - v6.6.57 - June 19th, 2024[/B]
+--[Change] Changed confirmation popup text on cache clearing for new functions.
+
+[B]Update - v6.6.56 - June 9th, 2024[/B]
+--[Change] IMDb lists changed to show imdb in my tv and my movie sections if set to public.
+
+[B]Update - v6.6.55 - June 7th, 2024[/B]
+--[Change] Made change to clearlogo code to keep clear logo from show level.
+--[Change] Added clear fanart cache.
+
+[B]Update - v6.6.54 - May 24th, 2024[/B]
+--[Change] Made change to source_utils code to allow for more title options and less filtering.
+--[Fix] Corrected imdb lists.
+
+[B]Update - v6.6.53 - May 14th, 2024[/B]
+--[Fix] Change made to MDBList pagination code.
+
+[B]Update - v6.6.52 - May 14th, 2024[/B]
+--[Fix] Change made to database detection code.
+--[Fix] Change made to imdb movie lists.
+
+[B]Update - v6.6.51 - May 9th, 2024[/B]
+--[Fix] Removed code for pagination changes.
+
+[B]Update - v6.6.50 - May 8th, 2024[/B]
+--[Fix] Removed unused import.
+--[Settings] More changes for settings.
+--[Fix] Made changes to mdblist to allow for static lists with no list type to still show.
+--[Enhancement] Removed previous changes made for fanart.
+--[Change] Removed Title of Show from Episode Progress in widgets.
+--[Fix] Made changes to pagination for lists equal to the limit.
+--[Enhancement] Removed another unneeded file.
+--[Fix] Fixed 4k icon missing on some devices.
+--[Fix] Made change to resolve issues identifying MyVideos database on some systems.
+--[Fix] Removed subscene module and moved delete all function to tools.
+--[Enhancement] Changes to TMDb api url to add images. credit -onEMoAr
+--[Enhancement] Changes to Episodes, Seasons to include clearlogo. credit -onEMoAr
+--[Enhancement] Changes to Movies to include clearlogo correctly. credit -onEMoAr
+--[Enhancement] Changes made to allow user fanart background. credit -onEMoAr
+--[Fix] Changes made to control module for checking external modules. credit -onEMoAr
+--[Fix] Changes made to service module for settings module. credit -onEMoAr
+--[Enhancement] Changes made flatten tv shows. credit -onEMoAr
+--[Enhancement] Changes made to settings to accomodate changes.
+
+[B]Update - v6.6.48 - March 22nd, 2024[/B]
+--[Fix] Settings change to fix allowing resume from Trakt without Trakt scrobble.
+
+[B]Update - v6.6.47 - March 20th, 2024[/B]
+--[Fix] Removed subscene for subtitle options.
+--[Fix] Allow resume trakt setting to be set even when scrobble from umbrella is not set.
+--[Fix] Added adjustment for episode size being wrong from elfhosted and selfhosted.
+--[Enhancement] Re-added Languages IMDB.
+--[Change] Made default for all imdb lists 100 now.
+
+[B]Update - v6.6.46 - February 8th, 2024[/B]
+--[Fix] Changed settings that were reversed. ATVP and AV1
+--[Fix] Added fix for progress window causing issues when caching to real-debrid.
+--[Enhancement] Added episode type labels to playnext windows for all 4 themes.
+
+[B]Update - v6.6.45 - February 1st, 2024[/B]
+--[Enhancement] Added episode type label.
+--[Fix] Changed scrobble on pause to only happen if before marking watched percentage.
+
+[B]Update - v6.6.44 - January 25th, 2024[/B]
+--[Enhancement] Added setting for local resume point notification.
+--[Enhancement] Added code to enable Trakt scrobble when Trakt authorized.
+--[Enhancement] Added code to scrobble on Pause.
+--[Fix] Changed some error logging in marking watched.
+
+[B]Update - v6.6.43 - January 19th, 2024[/B]
+--[Fix] Added code to check for youtube addon setup with api keys.
+--[Fix] Removed code checking for playnext setup correct in settings change detection.
+--[Fix] Fixed Search Movies by Actor / Search TV Shows by Actor. Thanks Venom123
+--[Enhancement] Added new context menu item for Play Trailer (Select). Venom123 request.
+--[Enhancement] Added code to pause settings monitor in situations of multiple settings being set.
+--[Omega] Made a change for auto detect of MyVideos.db file.
+
+[B]Update - v6.6.42 - Decemeber 22nd, 2023[/B]
+--[Fix] Fixed issue hiding shows from progress.
+--[Fix] Fixed issue causing hidden items manager to not show.
+--[Omega] Updated value for database to use for Kodi21 MyVideos database file.
+--[Enhancement] OpenSubs has now been changed to OpenSubs.com API due to retirement of API. You will need an account to use OpenSubs now.
+--[Enhancement] Subscene has been added as an alternate provider for OpenSubs.
+--[Info] Whatever provider you select for subtitles will be used for downloading and for playnext.
+
+[B]Update - v6.6.39 - November 22nd, 2023[/B]
+--[Fix] Added IMDb Years back in for movies.
+
+[B]Update - v6.6.38 - November 21st, 2023[/B]
+--[Fix] Fixed YouTube section.
+
+[B]Update - v6.6.37 - November 20th, 2023[/B]
+--[Enhancement] Added language filter for trakt genres.
+--[Enhancement] Added Decades for Trakt genres.
+--[Enhancement] Added Trakt genres for TV and Movies.
+--[Enhancement] Added new icons for different genres from trakt.
+--[Fix] Changes made for IMDb lists now have an amount. Set the setting in Settings:General
+--[Fix] Several IMDb lists removed due to changes in IMDb website.
+--[Fix] 3 second delay added for view to resolve bug of view not being set correctly in some instances.
+
+[B]Update - v6.6.34 - October 31st, 2023[/B]
+--[THANKS] Thanks to u/Omars-comin and u/Mammoth-Bullfrog-274 for testing.
+--[FIX] Changes made for database name difference in Kodi 21.
+--[ENHANCEMENT] Plex is now built in.
+--[ENHANCEMENT] Easynews is now built in.
+--[ENHANCEMENT] FilePursuit is now built in.
+--[ENHANCEMENT] GDrive is now built in.
+--[FIX] Change made to resolve scrobble failure.
+
+[B]Update - v6.6.33 - October 31st, 2023[/B]
+--[THANKS] Thanks to u/Omars-comin and u/Mammoth-Bullfrog-274 for testing.
+--[FIX] Changes made for database name difference in Kodi 21.
+--[ENHANCEMENT] Plex is now built in.
+--[ENHANCEMENT] Easynews is now built in.
+--[ENHANCEMENT] FilePursuit is now built in.
+--[ENHANCEMENT] GDrive is now built in.
+
+[B]Update - v6.6.32 - September 18th, 2023[/B]
+--[Fix] Fixed broken authorization prompts. Sorry!
+--[Enhancement] Added Umbrella Favourites Movies, TV Shows, and Episodes can now be added as favourites.
+--[Enhancement] Added ability to show titles on all sections. (Remake any widgets made from Umbrella)
+--[Enhancement] Added new list for Digital Releases.
+--[Enhancement] Added setting to show or hide release year with movies in general settings.
+--[Enhancement] Added Trakt section for skin.
+--[Enhancement] Added People search for skin.
+--[Enhancement] Added sorting for favourites.
+--[Enhancement] Changed text on resolving popups to no longer be bold.
+--[Enhancement] Added new search function for trakt lists from skin.
+--[Enhancement] Added context menu item to return to movie or tv shows main list.
+--[Fix] Removed Refresh Container from Similar from Library.
+--[Fix] Removed Copy to Clipboard from Authorization screens.
+--[Fix] Changed code for movie and show collection and watchlist import to improve speed.
+--[Fix] Made changes to tv show and seasonal level information to avoid imdb id being overwritten.
+--[Fix] Changed all occurences of container names to encode for url.
+--[Fix] Fixed sort TV Shows sort.
+
+[B]Update - v6.6.29 - August 23rd, 2023[/B]
+--[Enhancement] Added ability to use external providers and removed requirements for scraper packages.
+--[Enhancement] Added a setting to allow for hiding episode counts on unwatched and fully watched shows.
+--[Enhancement] Added support for Trakt reset watching.
+--[Enhancement] Changed RD Cloud Scrape to use both downloads and torrents for scraping.
+--[Cosmetic] Updated resolving windows to use different text and size artwork. Removed Umbrella icon from left corner due to title overlaps.
+--[Fix] Fixed bug where pre_resolve was not cleared on rescrape.
+--[Fix] Corrected error causing some items reset in trakt not to have correct counts on tv show and season level.
+--[Fix] Change to catch quotes in studio names for library cache.
+--[Fix] Made change to allow for new popup concerning exernal providers to happen on update.
+
+[B]Update - v6.6.28 - August 13th, 2023[/B]
+--[Fix] Added additional check for authorization id to avoid blank trakt auth ids causing mark playback fail.
+--[Fix] Added fallback for playnext subtitles for a minimum in seconds setting. default is 20.
+--[Fix] Re-Worked playlist construction with playnext.
+--[Fix] Custom color view created to allow for color selection across different versions of kodi and skins.
+--[Fix] Playnext AH2 skin Still Waitin fixed.
+--[Fix] Playnext AH2 skin with Arctic Fuse skin issue fixed.
+--[Fix] Fixed colors not working for providers on source selection.
+--[Fix] Fixed seasonal playnext adding seasons again on next episode.
+--[Enhancement] All color settings re-worked to make loading faster.
+--[Enhancement] Removed all calls to getColor, getHighlightColor, and getSourceHighlightColor and made settings accessed directly.
+--[Enhancement] Removed all places settings were accessed more than once in code and moved to global setting to increase speed.
+--[Enhancement] Playnext Arctic Fuse skin added.
+--[Enhancement] Multiple seasons added for playnext.
+
+[B]Update - v6.6.27 - August 1st, 2023[/B]
+--[Fix] Dark color compare fix for blank values.
+--[Info] I am aware some skins are not showing colors and options for colors. Setting skin to default should allow you to set your colors. Once set, you can then use skin again.
+--[Info] Changes are being made to allow for a custom view for color options to avoid any further issues.
+
+[B]Update - v6.6.26 - July 26th, 2023[/B]
+--[Enhancement] Color button setting is back for Kodi 20+.
+--[Enhancement] Wrote code to write default color button colors on load.
+--[FIX] Changes made for duration for episodes pulled from trakt.
+--[FIX] Removed duplicates from history in movies and episodes.
+--[Enhancement] Added option to show or hide watched in TV Shows Progress.
+--[Enhancement] Added Watched section to TV Shows.
+--[Enhancement] Added Play trailer into Kodi 20 widget all context menu.
+--[Enhancement] Added option for Play Trailer from context menu for movies and tv shows.
+
+[B]Update - v6.6.24 - June 29th, 2023[/B]
+--[ENHANCEMENT] Added Poster artwork on resolving popup.
+--[ENHANCEMENT] Modified limit of hidden trakt items to sync from 1000 to 2000.
+--[ENHANCEMENT] Applied trakt hidden items filter to Progress Shows - More later once decided among users..
+--[ENHANCEMENT] Added option to remove Umbrella text from context menu items.
+--[LOGGING] Added some logging to track play action.
+--[REMOVAL] Removed Furk from addon. It will no longer be supported.
+--[FIX] Added code to kill busy dialog when filtering sources completed.
+
+[B]Update - v6.6.23 - June 14th, 2023[/B]
+--[Update] The "I have no style" update.
+--[Enhancement] Added new custom progress dialog. (Thanks Peter)
+--[Enhancement] Added new custom ok dialog. (Thanks Peter)
+--[Enhancement] Added new custom confirm dialog. (Thanks Peter)
+--[Enhancement] Added new movie list for released this month.
+--[Enhancement] Added new movie list for released this month on physical or digital.
+--[Enhancement] Added import now option for auto imported trakt lists.
+--[Coming Up] Select and Multi-Select dialog customization.
+--[Coming Up] Font use from skin for more consistent look and font sizes throughout.
+
+[B]Update - v6.6.22 - May 18th, 2023[/B]
+--[Fix] Attempted fix for no meta sent from widgets created from library causing crashes on some systems.
+--[Fix] Adjusted filters to better identify HDR.
+--[Fix] Changed log utils and logging to all use same logic.
+--[Enhancement] TV Shows Progress added to match Trakt.tv site progress.
+
+[B]Update - v6.6.21 - May 13th, 2023[/B]
+--[FIX] Small adjustment for new rescrape with all providers auto feature.
+--[FIX] Added new entries and context menu entries for languages. Currently not translated.
+--[FIX] Added setting.
+
+[B]Update - v6.6.20 - May 11th, 2023[/B]
+--[FIX] Added option for prioritize direct to top of results.
+--[FIX] Fixed MP4 filtering.
+--[FIX] Adjusted icon to match format name for case sensitive systems.
+--[FIX] Changed library sync to use temp table and added container refresh.
+--[FIX] Changed similar from library to use a temp database.
+--[FIX] Changed deleted method for database when syncing cached movies.
+--[FIX] Added ability to clear cached movies database table.
+--[FIX] Added AppleTV+ quality filter.
+--[FIX] Added catch for movies_temp insert.
+--[DEBUG] Logging added to help identify when items fail meta check.
+--[ENHANCEMENT] Added new setting to allow for search with all providers if no sources found.
+
+[B]Update - v6.6.19 - Mar 31st, 2023[/B]
+--[FIX] Fixed issue with playlist creation for playnext from widgets.
+--[FIX] Adjustment made where hidden items in widgets still show in search.
+--[FIX] TV Show History fixed for incorrect value used for cache slider.
+--[FIX] Fixed downloads with ":" in Title.
+--[FIX] Fixed Show Titles not being assigned correctly in Kodi 20 on widgets.
+--[FIX] Fixed code for playnext still watching window causing errors.
+--[FIX] Compare cached movie amount to library movie amount on boot.
+--[ENHANCEMENT] Added Paramount+ to list of networks.
+--[ENHANCEMENT] Similar from library modified to use local cache if set.
+
+[B]Update - v6.6.18 - Feb 21th, 2023[/B]
+--[FIX] Fixed issue with playlist creation for playnext from widgets.
+
+[B]Update - v6.6.17 - Feb 19th, 2023[/B]
+--[FIX] Added conditions for Kodi 21 database file.
+--[FIX] Removed bad include from ah2 playnext skin file.
+--[FIX] Added catch for kodi 20+ to remove addStreamInfo error on playlist creation
+--[FIX] Added tagline back into movie meta.
+--[INFO] Work is in progress to remove requirements for other plugins. Metahandler or Trakt requirement will be removed soon.
+
+[B]Update - v6.6.15/16 - Feb 17th, 2023[/B]
+--[FIX] Verison bumped to 6.6.16 to remove excessive logging from context settings.
+
+[B]Update - v6.6.14 - Feb 8th, 2023[/B]
+--[FIX] Change to copy methods.
+--[FIX] Fix for some items not showing in unaired.
+--[FIX] Adjusted TMDB search for tv show error.
+--[CREDIT] Big thanks to user jigoop1 for their help getting infolist items updated.
+
+[B]Update - v6.6.13 - Feb 7th, 2023[/B]
+--[FIX] Multiple bug fixes under the hood related to Nexus and Kodi 20.
+--[FIX] Corrected add to cloud errors.
+--[FIX] Adjusted to remove number of watched value from 0 to blank if nothing watched.
+--[ENHANCEMENT] Readded Test version detection.
+--[ENHANCEMENT] Added similar to and recommended from Library.
+--[ENHANCEMENT] Adjusted recommended lists from TMDB to remove some (adult) results.
+--[ENHANCEMENT] Hidden scrape added. Not recommended.
+--[ENHANCEMENT] Added Hide Watched in Widgets. Change in Settings - General
+--[NEXUS] Adjusted infotag assignment for Nexus.
+
+[B]Update - v6.6.11 - Jan 23rd, 2023[/B]
+--[FIX] Fixed add to cloud for debrid.
+
+[B]Update - v6.6.10 - Jan 21st, 2023[/B]
+--[HOTFIX] Potential fix for reuselanguageInvoker causing crashes. All credit to TikiPeter!
+--[ENHANCEMENT] Set trakt recently released trending to use current year only after 6th month of year.
+--[ENHANCEMENT] Made codes from authorization auto-copy to clipboard.
+--[ENHANCEMENT] Ability to use custom subtitle download path for downloads added by roieeedouek.
+--[ENHANCEMENT] Will be used automatically if custom subtitle download folder enabled in Kodi.
+--[NEXUS] Added new MyVideos121 into cache detection.
+--[NEXUS] Nexus now has a repo.
+--[FIX] Added busy spinner when gathering trakt lists for import management window.
+--[FIX] Added NoneType condition for playnext issue.
+--[FIX] Made Hide Movies in Cinema also hide unreleased movies in all lists.
+--[FIX] Sort by date watched fixed for trakt lists.
+--[FIX] DirectProgress Scraping combined with Playnext causing skip episode fixed.
+--[FIX] Highlight Color instead of hard coded blue now used on codes in prompts for account authorizations.
+--[FIX] Added metadatahandler 5.0.1a to repo with fixes for local indicators.
+--[FIX] Using local for indicator for watched status now requires a newer version of metahandler due to fixing an issue with metadatahandler exception on cast.
+
+[B]Update - v6.6.09 - Jan 13th, 2023[/B]
+--[FIX] Added fix for searching shows with apostrophe in name with TMDb as provider.
+--[FIX] Quick patch for plexshares not being detected as a valid provider account
+
+[B]Update - v6.6.08 - Jan 12th, 2023[/B]
+--[PATCH] One more fix for colors on Nexus. Sorry.
+--[PATCH] Pushed update to force Nexus users back to Matrix version.
+--[PATCH] Colors were forced back to Kodi 19 version due to most skins not being compatible with colorbutton setting in Nexus.
+--[FIX] Enable Disable Toggle Added for Plex, Furk, FilePursuit, and GDrive
+--[ENHANCEMENT] Settings changes due to exceeding max amount of settings allowed in a category.
+--[ENHANCEMENT] Addon has too many settings. A change in settings is overdue.
+--[ENHANCEMENT] Added sliders to control number of hours things are cached.
+--[ENHANCEMENT] Added icon packs and ability to load from web.
+--[ENHANCEMENT] Context Menu version bump for highlight text color.
+--[ENHANCEMENT] Added swipe left to cancel/ back gesture for touchscreens.
+--[ENHANCEMENT] Added option to show back button on source select for touchscreens.
+--[ENHANCEMENT] New Trakt Trending (Recently Released) list added.
+--[ICONPACKS] Some Packs removed due to issues.
+
+[B]Update - v6.6.05 - Jan 5th, 2023[/B]
+--[FIX] Changed reuselanguageInvoker back to True by default due to complaints. Can be turned off in Tools or Settings: General
+--[FIX] Cloud Scrapers Fixed.
+--[FIX] Change source selection screen to build all colors properties before constructing the window.
+--[FIX] Adding cache in for MDBList and Simkl Lists. All cache for 6 hours.
+--[FIX] Fixed issue with error on source select colors.
+--[FIX] Removed some logging.
+--[FIX] When creating source library folders they are created with the content set correctly now.
+--[FIX] Furk api pull from settings added.
+--[NEXUS] Removed all instances of Element Tree from code to help with crashes.
+--[ENHANCEMENT] Add new audio filter for aac.
+--[ENHANCEMENT] Moved reuselanguageInvoker setting to Settings: General.
+--[ENHANCEMENT] Added option to turn languageinvoker on and off directly from tools list.
+--[ENHANCEMENT] Added trending weekly and monthly in for Simkl, hidden by default.
+--[ENHANCEMENT] Added color support for Furk and FilePursuit
+--[ENHANCEMENT] Changed provider colors to only show for added providers in sources.
+
+[B]Update - v6.6.03 - Dec 31st, 2022[/B]
+--[FIX] Fixed setting that was backwards for try only 1 source on source select.
+--[FIX] Corrected library items importing with a "." as first character making them hidden files.
+--[FIX] Adjusted all debrid to return on 503
+--[FIX] Added try and catch to startup settings check for Apple TV.
+--[ENHANCEMENT] Added new Simkl Trending List for TV Shows.
+--[ENHANCEMENT] Added new Simkl Trending List for Movies.
+--[ENHANCEMENT] Simkl Must be authenticated for new trending lists to show. More Simkl features and lists coming soon.
+
+[B]Update - v6.6.02 - Dec 31st, 2022[/B]
+--[FIX] Fixed durations to show correctly in progress for ah2. If it is not showing it is because no runtime was returned.
+--[FIX] Full-Screen Resolve changes made for blank tvshowtitle or none
+--[FIX] Scrape and Resolve changes made for blank meta.
+--[FIX] Scrape and Resolve changes made for cached giving no results.
+--[FIX] Real Debrid cloud scrape log fix.
+--[ENHANCEMENT] Made new windows use highlight color and scraper dialog colors like previous windows.
+
+[B]Update - v6.6.01 - Dec 28th, 2022[/B]
+--[SPECIAL THANKS] Special Thanks to TikiPeter(Fen) and u/Mammoth-Bullfrog-274. Both have contributed and helped a ton and without their help, Umbrella would not exist. It is appreciated.
+--[INFORMATION] There are a lot of changes on this update. Testing has been done, but bugs always happen. Please report any issues.
+--[ENHANCEMENT] 17 to 35 color selections! "Buddy the Elf, What's your favorite color?"
+--[ENHANCEMENT] Playnext changed to allow for percentage or time or last subtitle time(even if subtitles are not used). 
+--[ENHANCEMENT] Playnext changed to allow themes to be used without skins.
+--[ENHANCEMENT] Added color options for providers in source selection.
+--[ENHANCEMENT] Adjusted Quality Icons
+--[ENHANCEMENT] Added plain icons to go with colors for quality on sources, can be turned off in settings.
+--[ENHANCEMENT] Changed source selection to use artwork for background.
+--[ENHANCEMENT] Added trending from tmdb for day and week for both movies and tv.
+--[ENHANCEMENT] Full-Screen Scrape and Resolve
+--[ENHANCEMENT] Icon-Only Scrape and Resolve
+--[ENHANCEMENT] Changed progress to Umbrella Icon.
+--[ENHANCEMENT] Adjusted Uncached Sources view and AH2 Playnext
+--[ENHANCEMENT] Added Watched Percentage Marking Option in setting Playback.
+--[ENHANCEMENT] Added ability to hide or show fanart as background on source select and scraping screens.
+--[ENHANCEMENT] Added ability to only try 1 link on source selection.
+--[ENHANCEMENT] Simkl Authentication added. More Coming. Really no point authenticating, but more will be added in the next update.
+--[ENHANCEMENT] Adjusted transparency on background art not being correct. Thanks Peter!
+--[FIX] Added red back changed defaults that were too high.
+--[FIX] IMDB Watchlists corrected.
+--[FIX] Removed test version detection to stop accidentally deleting trakt and settings.
+--[FIX] Adding missing still watching file in for ah2 style playnext.
+--[FIX] Changed playnext subtitle check to check if already downloaded.
+--[FIX] Added enable/ disable for EasyNews.
+--[FIX] Changed logging when set to kodi log to use higher level so debug logs show without enabling Kodi debug.
+--[FIX] Info logging changed to debug.
+--[FIX] Fixed error (blank settings) caused when checking settings for changes.
+--[FIX] Added setting for providers Trakt and TMDB for searches.
+--[FIX] Added widget refreshes to Trakt Scrobbles.
+--[FIX] Fixed a typo in TV Show Collection import from Trakt.
+--[FIX] Adjusted for issue with full-screen scrape and using library files.
+
+[B]Update - v6.5.90-94 - Dec 1st, 2022[/B]
+--[FIX] Removed entire Sync Trakt Collection section from settings.
+--[FIX] Adjusted Trakt Sync for devices that do not have "System.InternetState".
+--[FIX] Adjustment for trakt watchlist and collection imports.
+--[FIX] Fixed typo causing tables to not be dropped correctly when updating lists.
+--[FIX] Changed name for recently released TMDB list. Small adjustment for logging.
+--[FIX] Adjustment to watchlist activity for sync.
+--[FIX] Additional logging for watchlist sync.
+--[FIX] Trakt revoke now deletes Trakt Cache.
+--[Enhancement] Movies and TV Source Select options broken into different settings.
+--[ENHANCEMENT] Add collection to list imports.
+--[ENHANCEMENT] Made manual import now and automatic import different settings.
+--[ENHANCEMENT] Added recently released on media formats for lists.
+--[ENHANCEMENT] Made changes to version comparison to allow for test version detection.
+--[ENHANCEMENT] Movies and TV Source Select options broken into different settings.
+--[INFORMATION] All list importing settings have been moved to the "Library" section of settings.
+--[CREDIT] Thanks to user "-fr1sty" for reporting internetstate and library import issues.
+
+[B]Update - v6.5.89 - Nov 22th, 2022[/B]
+--[FIX] Library update for episodes restored.
+--[FIX] Reverted player back to 6.5.85 code.
+--[INFO] There is currently an issue with playnext. I am aware of it and working on it.
+--[INFO] If you are getting playback failed or issues. Turn off play next for now.
+
+[B]Update - v6.5.88 - Nov 20th, 2022[/B]
+--[FIX] Reverted player back to 6.5.85 code.
+--[FIX] Library update for episodes restored.
+
+[B]Update - v6.5.86/87 - Nov 19th, 2022[/B]
+--[FIX] Adjustments for playing packs with playnext enabled and auto-resume.
+--[FIX] Adjustments to library import for errors with checking content types.
+
+[B]Update - v6.5.86 - Nov 19th, 2022[/B]
+--[FIX] Adjustments to library import for errors with checking content types.
+
+[B]Update - v6.5.85 - Nov 14th, 2022[/B]
+--[ENHANCEMENT] Changed amount of results pulled to generate based on list to 20 for tv and movies.
+--[ENHANCEMENT] Added similar to lists for tv and movies.
+--[FIX] Adjusted URL for similar shows.
+--[FIX] Added some checks for real-debrid cloud files.
+
+[B]Update - v6.5.83 - Nov 10th, 2022[/B]
+--[ENHANCEMENT] Changed amount of results pulled to generate based on list to 20 for tv and movies.
+
+[B]Update - v6.5.82 - Nov 9th, 2022[/B]
+--[BUG FIX] Added option to hide "show uncached results" popup
+--[ENHANCEMENT] Add a "Based on Recently Watched" list to Movies.
+--[INFORMATION] Add a "Based on Recently Watched" list to TV Shows.
+
+[B]Update - v6.5.80 - Nov 6th, 2022[/B]
+--[BUG FIX] Fix for popup after video ends.
+
+[B]Update - v6.5.79 - Nov 5th, 2022[/B]
+--[BUG FIX] Changes stashed for seasonal so bug fix could be pushed.
+
+[B]Update - v6.5.78 - Nov 4th, 2022[/B]
+--[BUG FIX] Reverted slider for 24 hour import delay back to 24 hour toggle.
+--[BUG FIX] Seasons "title" missing in some views.
+--[BUG FIX] Library Import - Episodes were being imported that were no longer on lists to be imported.
+--[ENHANCEMENT] Added landscape seasons art from Fanart.
+--[ENHANCEMENT] Playnext backup method for widgets.
+--[INFORMATION] Arctic Horizon 2 is not supported. Issues opened concerning this skin will be immediately closed.
+
+[B]Update - v6.5.77 - Oct 17th, 2022[/B]
+-- Reverted slider for 24 hour import delay back to 24 hour toggle.
+--[BUG FIX] Seasons "title" missing in some views.
+--[ENHANCEMENT] Added landscape seasons art from Fanart.
+
+[B]Update - v6.5.76 - Oct 15th, 2022[/B]
+-- Another super spooky October update!
+-- Mainly bug fixes. More enchancements and hopefully revised Playnext coming in next update.
+--[BUG FIX] Finish watching missing meta information.
+--[BUG FIX] Adjustments made for mixed content lists. tvshows and movies on one list.
+--[BUG FIX] Fixed incorrect duration showing for episode times.
+--[BUG FIX] Changes made for some types of downloads going to movies instead of tv shows folder.
+--[ENHANCEMENT] Added networks to meta data on movies for skins that show network.
+--[ENHANCEMENT] Changed requirement for new CocoScrapers package with improved scraping with language codes in titles.
+--[ENHANCEMENT] Added slider to set hour intervals for library update.
+--[ENHANCEMENT] Added slider to set delay for import to library by hours.
+
+[B]Update - v6.5.75 - Oct 3rd, 2022[/B]
+-- More settings adjustments.
+
+[B]Update - v6.5.74 - Oct 3rd, 2022[/B]
+-- Small patch for issues scraping TV Shows from library.
+-- Super spooky October update.
+-- Changes made for title substitution.
+-- Fixes for Trakt liking lists.
+-- Hungarian language strings added. Thanks github user 1nf5um
+
+[B]Update - v6.5.73 - Oct 2nd, 2022[/B]
+-- Super spooky October update.
+-- Changes made for title substitution.
+-- Fixes for Trakt liking lists.
+
+[B]Update - v6.5.72 - Sept 29th, 2022[/B]
+-- Update to allow management of imported lists from trakt to library.
+-- New list selection window for adding, removing, and managing imported lists.
+-- New automatic list update with only new content.
+-- Changes to all list imports for increase in speed.
+-- New setting for library import unaired episodes.
+-- Settings added for movie and episode filter by internet speed.
+-- Adjustments made for some foreign language titles.
+-- Several small settings fixes and adjustments.
+-- Language strings merged in from github. -thank you user Wil83
+
+[B]Update - v6.5.70 - Sept 9th, 2022[/B]
+-- Changes made to attempt to help with crashing on some skins.
+
+[B]Update - v6.5.69 - August 26, 2022[/B]
+-- Nice
+-- Settings format adjusted for latest kodi requirements.
+
+[B]Update - v6.5.68 - August 24, 2022[/B]
+-- Video Filters Added.
+-- Audio Filters Added.
+-- Sorting and Filtering Sources now in a new category in settings.
+-- Create Strm Context Menu Option Added.
+
+[B]Update - v6.5.67 - August 21, 2022[/B]
+-- GDrive Re-Added
+-- Scraper version bump. 
+-- Added setting to sort flattened seasons descending. 
+
+[B]Update - v6.5.66 - August 14, 2022[/B]
+-- Fixed issue with easy news username not being detected by plugin from cocoscrapers.
+-- Thanks to reddit user u/retrobushwacker for pointing this issue out.
+-- Easy news premium section changed to point at Cocoscrapers now.
+
+[B]Update - v6.5.65 - August 12, 2022[/B]
+-- Added PlexShare Compatibility.
+-- Small bump in version to trigger update with scrapers.
+
+[B]Update - v6.5.64 - August 10, 2022[/B]
+-- Added PlexShare Compatibility.
+
+[B]Update - v6.5.63 - August 8, 2022[/B]
+-- More edits for hiding un-aired episodes.
+-- Adjustments to force Kodi settings if Playnext enabled.
+-- Fix for skin breaking on studio content type.
+-- System Exit adjustments
+
+[B]Update - v6.5.61 - August 4, 2022[/B]
+-- Added hide unaired for seasons also.
+
+[B]Update - v6.5.60 - August 4, 2022[/B]
+-- Added fix for resume issues.
+-- Added a requested language for tmdb meta requests.
+
+[B]Update - v6.5.59 - August 2, 2022[/B]
+-- CocoScrapers are now included.
+-- Please remove UmbrellaScrapers. They are no longer being used.
+-- New Setting to remove popup for duplicates.
+
+[B]Update - v6.5.58 - August 1, 2022[/B]
+-- Made authorizations return to setting after authorized or revoked.
+-- Fixed issues with Authorizing TMDB
+
+[B]Update - v6.5.57 - July 31, 2022[/B]
+-- Removed "My Accounts"
+-- ***ALL CREDENTIALS WILL NEED TO BE REAUTHORIZED***
+-- Please update your credentials for debrid and trakt in Umbrella > Tools > Settings: Accounts
+-- Sorry for any issues this update may cause you.
+-- New PlayNext theme for Auramod Theme.
+-- New Setting for AV1 File Format Identification.
+-- New Setting Start Umbrella on Launch.
+-- New identifier added for Opus sound files.
+-- Small bump for fix with MDBList module.
+
+[B]Update - v6.5.56 - July 31, 2022[/B]
+-- Removed "My Accounts"
+-- Please update your credentials for debrid and trakt in Umbrella > Tools > Settings: Accounts
+-- Sorry for any issues this update may cause you.
+-- New PlayNext theme for Auramod Theme.
+-- New Setting for AV1 File Format Identification.
+-- New Setting Start Umbrella on Launch.
+-- New identifier added for Opus sound files.
+
+[B]Update - v6.5.55 - July 25, 2022[/B]
+-- PlayNext Skin Added for AH2
+-- Setting for hiding Hide Close button on play next.
+
+[B]Update - v6.5.54 - July 22, 2022[/B]
+-- Fix for PlayNext with TMDBHelper.
+-- Split Pre-Emp Settings into TV/Movie
+-- Adjustments for incorrect values added to cloudflare.
+-- Added color setting for PlayNext and Still Watching background.
+-- Adjustments for All-Debrid and Premiumize file type exclusions.
+
+[B]Update - v6.5.53 - July 19, 2022[/B]
+-- Additional settings for new lists to hide and show.
+
+[B]Update - v6.5.52 - July 18, 2022[/B]
+-- Added MDBLists. Top List and User Lists
+-- Added Black in every color selection.
+-- Added setting to hide list owner names in trakt lists.
+
+[B]Update - v6.5.51 - July 14, 2022[/B]
+-- Added Filepursuit back to scrape results.
+
+[B]Update - v6.5.50 - July 13, 2022[/B]
+-- Moved dollar sign fix to scrapers.
+-- Changed PlayNext Still Watching max from 10 to 40.
+
+[B]Update - v6.5.49 - July 11, 2022[/B]
+-- Added Easy News back to scraping results.
+-- Please make sure after enabled easy news in my accounts to go to Tools> Cache Functions> Clear Providers Cache
+
+[B]Update - v6.5.48 - July 10, 2022[/B]
+-- Update for issues with scraper. Removed a few troublesome hosts.
+
+[B]Update - v6.5.47 - July 8, 2022[/B]
+-- Re-Added Custom Timeout for Trakt for those with connection timeouts. 
+-- Add swith to put Dolby-Vision above HDR in prioritized searches. 
+
+[B]Update - v6.5.46 - July 8, 2022[/B]
+-- Small bump to force scraper update. 
+
+[B]Update - v6.5.45 - July 7, 2022[/B]
+-- Update to router for "Play Random" 
+-- Update to Trakt for 401 and Lists that have been changed to private errors 
+
+[B]Update - v6.5.42 - July 5, 2022[/B]
+-- Possible fix for episodes not being marked as watched. 
+
+[B]Update - v6.5.41 - July 4, 2022[/B]
+-- Index out of range fix. 
+
+[B]Update - v6.5.40 - July 4, 2022[/B]
+-- Fixed Trakt Re-Authorize running over and over again for 401. 
+-- For what we can do on plugin side this is fixed. 
+-- Any lists that are missing as a result of this change are being marked as private by Trakt. 
+
+[B]Update - v6.5.39 - July 3, 2022[/B]
+-- Fixed missing setting for Trakt. Should resolve "Re-Authorize Trakt" nonstop problems. 
+
+[B]Update - v6.5.37 - July 2, 2022[/B]
+-- Looking at issue with title's being compared for none first. 
+
+[B]Update - v6.5.36 - July 2, 2022[/B]
+-- Removed more log statements. 
+
+[B]Update - v6.5.35 - July 2, 2022[/B]
+-- Removed custom timeout and logging. Appears to be causing crashes for some. 
+
+[B]Update - v6.5.34 - July 1, 2022[/B]
+-- Timeout values changed for Trakt calls. Testing extended timeouts for slower networks. 
+
+[B]Update - v6.5.31 - June 30, 2022[/B]
+-- Logging Added. Attempting to track down episodes being marked as watched issue. 
+
+[B]Update - v6.5.30 - June 30, 2022[/B]
+-- Small bump to fix logging error 
+-- Upon Request the Exuary icons have been re-added. You can set them from settings.
+-- Additional logging has been added to attempt to track some issues with episodes being marked.
+-- Fanart Key Replaced.
+
+[B]Update - v6.5.29 - June 30, 2022[/B]
+-- Upon Request the Exuary icons have been re-added. You can set them from settings.
+-- Additional logging has been added to attempt to track some issues with episodes being marked.
+-- Fanart Key Replaced.
+
+[B]Update - v6.5.28 - June 28, 2022[/B]
+-- Moved to My Accounts module from Ezra.
+-- Users now have the ability to input their own Trakt Client keys.
+-- Thanks to Ezra Dev for being open to collaboration.
+-- Umbrella Player should now be available in TMDBHelper Players.
+
+[B]Update - v6.5.26/27 - June 25, 2022[/B]
+-- Default to white icon set now. Maroon is in settings..
+
+[B]Update - v6.5.25 - June 24, 2022[/B]
+-- Entire new icon set.
+-- Fixed small error in Episode List module.
+-- Updated settings added option for search movies and search tv on main menu.
+
+[B]Update - v6.5.24 - June 21, 2022[/B]
+-- Changed artwork
+
+[B]Update - v6.5.23 - June 21, 2022[/B]
+-- Setup new repo.
+
+[B]Update - v6.5.20 - June 18, 2022[/B]
+-- Made adjustments to replace "$" in titles.
+
+[B]Update - v6.5.15 - June 15, 2022[/B]
+-- Corrected news and info section code.
+-- Added news and info back into default menu.
+
+[B]Update - v6.5.14 - June 15, 2022[/B]
+-- Modifed Umbrella to use trakt information provided by my accounts module instead of hard coded client id and secret.
+-- Setup update-detection to work.
+-- Started new branch for Kodi 20 development to start.
+
+[B]Update - v6.5.13 - June 15, 2022[/B]
+-- Modifed Umbrella to use trakt information provided by my accounts module instead of hard coded client id and secret.
+
+
+[B]Update - v6.5.12 - June 7, 2022[/B]
+-- Requires Umbrella Scrapers now. You can delete fenomscrapers.
+
+[B]Update - v6.5.10 - June 7, 2022[/B]
+-- Updated to take over scrapers package also.
+
+[B]Update - v6.5.9 - June 1, 2022[/B]
+-- Updated my account for compatibility with ezra.
+
+[B]Update - v6.5.8 - May 12, 2022[/B]
+-- Updated plugin for updates from repo.
+
+[B]Update - v6.5.7 - May 10, 2022[/B]
+-- Now Umbrella....
+
+[B]Update - v6.5.6 - May 05, 2022[/B]
+--Setup umbrella and removed some menu options.
