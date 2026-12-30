@@ -4,6 +4,8 @@ Welcome to the umbrellaplug.github.io
 
 Compatible with Kodi 19, 20, 21, and 22.
 
+## Issues and Discussions are closed due to constant AI use
+
 ## Current Versions:
 Umbrella - 6.8.06
 Umbrella Repo - 2.2.7
