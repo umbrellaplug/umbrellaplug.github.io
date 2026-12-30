@@ -2650,9 +2650,22 @@ class Episodes:
 				log_utils.error()
 		return itemlist
 
+	@staticmethod
+	def _episode_runtime(episode_minutes, list_runtime, list_unit, show_meta):
+		"""Runtime in seconds: TMDb's for the episode, else the one the list came with
+		(Trakt's runtime; list_unit is 60 when it is in minutes, 1 when already seconds),
+		else TMDb's show runtime (already in seconds). '' when none is known."""
+		for value, unit in ((episode_minutes, 60), (list_runtime, list_unit), ((show_meta or {}).get('duration'), 1)):
+			try:
+				if value and int(value) > 0: return int(value) * unit
+			except (TypeError, ValueError): pass
+		return ''
+
 	def trakt_episodes_list(self, url, user, lang, items=None, direct=True):
 		self.list = []
 		folderName=''
+		# Items passed in (bookmarks) carry Trakt's runtime in minutes; trakt_list() stores seconds.
+		list_unit = 60 if items else 1
 		if not items: items = self.trakt_list(url, user, folderName)
 		def items_list(i):
 			values = i
@@ -2672,12 +2685,11 @@ class Episodes:
 				if 'premiered' in values and values.get('premiered'):
 					episode_meta.pop('premiered') # prefer Trakt premiered because TMDb is fucked for some shows like Family Law off by months
 					seasonEpisodes.pop('premiered') # this is series premiered so pop
+				list_runtime = values.get('duration') # runtime the list came with, e.g. Trakt's show runtime
 				values.update(seasonEpisodes)
 				values.update(episode_meta)
 				values['year'] = itemyear.get('year')
-				duration = values['duration']
-				if duration:
-					values.update({'duration': int(duration)*60})
+				values['duration'] = self._episode_runtime(episode_meta.get('duration'), list_runtime, list_unit, itemyear)
 				for k in ('episodes',): values.pop(k, None) # pop() keys from seasonEpisodes that are not needed anymore
 				try: # used for fanart fetch since not available in seasonEpisodes request
 					art = cache.get(tmdb_indexer().get_art, 96, tmdb)

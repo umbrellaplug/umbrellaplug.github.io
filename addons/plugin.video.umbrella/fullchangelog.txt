@@ -1,3 +1,8 @@
+[B]Update - v6.8.06 - Dec 30th, 2026[/B]
+--[Fix] Logs no longer contain debrid tokens, Easynews logins or API keys.
+--[Fix] Trakt and Simkl Unfinished Episodes and Unfinished Movies are no longer empty when one show or movie has no runtime. A single item without a runtime used to hide every other item in the list.
+--[Fix] Episodes that TMDb has no runtime for now use the runtime from Trakt, or else TMDb's runtime for the show, instead of showing none.
+
 [B]Update - v6.8.05 - Dec 28th, 2026[/B]
 --[Fix] Marking an episode watched on Trakt no longer shows a failed notification when it worked, and the episode now shows as watched straight away instead of after the next sync.
 --[Fix] Un-hiding your last hidden show on Trakt now shows it again in Umbrella. Umbrella also stops downloading the hidden-shows list from Trakt on every sync when nothing is hidden.

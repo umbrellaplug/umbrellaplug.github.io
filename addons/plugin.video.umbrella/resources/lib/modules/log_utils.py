@@ -5,6 +5,7 @@
 
 from datetime import datetime
 import inspect
+import re
 from resources.lib.modules import string_tools
 from resources.lib.modules.control import transPath, setting as getSetting, lang, joinPath, existsPath
 
@@ -18,6 +19,29 @@ LOGNONE = 5 # not used
 debug_list = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'FATAL']
 DEBUGPREFIX = '[ plugin.video.umbrella: %s ]'
 LOGPATH = transPath('special://logpath/')
+
+# Logs get shared publicly, so credentials are removed from every message before it is
+# written. Debrid stream links carry the account token in Kodi's header suffix
+# ("url|Authorization=Bearer+<token>"), and API URLs carry keys as query parameters.
+_REDACTED = 'REDACTED'
+_SECRET_NAMES = r'api_?key|access_token|refresh_token|auth_token|token|client_secret|secret|password|pin'
+_REDACT_PATTERNS = (
+	# Authorization headers in any form: |Authorization=Bearer+x, 'Authorization': 'Bearer x', Authorization: Basic x
+	(re.compile(r'''(?i)(authorization['"]?\s*[=:]\s*['"]?)(?:(bearer|basic|token)(\+|%20|\s+))?[^\s&'",;|}\]]+'''),
+	 lambda m: m.group(1) + ((m.group(2) or '') + (m.group(3) or '')) + _REDACTED),
+	# key=value in URLs and header suffixes: ?apikey=x, &api_key=x, &token=x
+	(re.compile(r'(?i)(?<![\w-])(%s)=[^&\s\'"|;,)\]}]+' % _SECRET_NAMES), lambda m: m.group(1) + '=' + _REDACTED),
+	# 'key': 'value' and "key": "value" in printed dicts and JSON
+	(re.compile(r'''(?i)(['"](?:%s)['"]\s*:\s*['"])[^'"]+''' % _SECRET_NAMES), lambda m: m.group(1) + _REDACTED),
+)
+
+
+def redact(text):
+	"""text with tokens, API keys and passwords replaced by REDACTED."""
+	if not text or not isinstance(text, str): return text
+	for pattern, repl in _REDACT_PATTERNS:
+		text = pattern.sub(repl, text)
+	return text
 
 
 def log(msg, caller=None, level=LOGINFO):
@@ -41,6 +65,7 @@ def log(msg, caller=None, level=LOGINFO):
 			msg = 'From func name: %s Line # :%s\n                       msg : %s' % (caller, line_number, msg)
 		elif caller is not None and level == LOGERROR:
 			msg = 'From func name: %s.%s() Line # :%s\n                       msg : %s' % (caller[0], caller[1], caller[2], msg)
+		msg = redact(msg)
 
 		if debug_location == '1':
 			log_file = joinPath(LOGPATH, 'umbrella.log')
@@ -73,6 +98,8 @@ def log(msg, caller=None, level=LOGINFO):
 
 def log_force(msg, level=LOGWARNING):
 	import xbmc
+	try: msg = redact(msg)
+	except Exception: pass
 	xbmc.log('%s: %s' % (DEBUGPREFIX % debug_list[level], msg), level)
 
 def error(message=None, exception=True):
@@ -146,7 +173,7 @@ def upload_LogFile(name):
 		import requests
 		from resources.lib.modules.control import selectDialog, okDialog
 		f = open(log_file, 'r', encoding='utf-8', errors='ignore')
-		text = f.read()
+		text = redact(f.read()) # also covers lines written before redaction existed, and Kodi's own lines in kodi.log
 		f.close()
 		UserAgent = 'script.kodi.loguploader: 1.0'
 		response = requests.post(url + 'documents', data=text.encode('utf-8', errors='ignore'), headers={'User-Agent': UserAgent}, timeout=30)
